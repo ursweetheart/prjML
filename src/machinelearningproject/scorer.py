@@ -7,16 +7,29 @@ import numpy as np
 import torch
 
 LETTERS = "ABCD"
-CUE = "Đáp án:"
+CUE = {"vi": "Đáp án:", "en": "Answer:"}
 
 
-def format_prompt(subject, question, options):
+def format_prompt(subject, question, options, language="vi"):
+    """Zero-shot prompt ending in the answer cue. English follows lm-eval's MMLU template, so " A".." D" come next."""
     body = "\n".join(f"{letter}. {text}" for letter, text in zip(LETTERS, options))
-    return f"Câu hỏi trắc nghiệm môn {subject}. Chọn đáp án đúng.\n\n{question}\n{body}\n{CUE}"
+    if language == "en":
+        head = f"The following are multiple choice questions (with answers) about {subject.replace('_', ' ')}.\n\n"
+    elif language == "vi":
+        head = f"Câu hỏi trắc nghiệm môn {subject}. Chọn đáp án đúng.\n\n"
+    else:
+        raise ValueError(f"no prompt template for language {language!r}")
+    return f"{head}{question}\n{body}\n{CUE[language]}"
 
 
 def record_options(record):
     return [record[f"option_{letter.lower()}"] for letter in LETTERS]
+
+
+def record_prompt(record, k=0):
+    """Prompt of one benchmark record under option shift k; records without `language` (vnhsge.jsonl) are Vietnamese."""
+    return format_prompt(record["subject"], record["question"], shifted(record_options(record), k),
+                         record.get("language", "vi"))
 
 
 def shifted(options, k):
@@ -74,7 +87,7 @@ def score_records(model, tok, records, shifts=(0,), **kwargs):
     """(N, len(shifts), 4) log-probabilities in the original option order, one slice per option shift."""
     result = np.zeros((len(records), len(shifts), 4), dtype=np.float32)
     for s, k in enumerate(shifts):
-        prompts = [format_prompt(r["subject"], r["question"], shifted(record_options(r), k)) for r in records]
+        prompts = [record_prompt(r, k) for r in records]
         result[:, s] = unshift(letter_logprobs(model, tok, prompts, **kwargs), k)
     return result
 
@@ -91,6 +104,17 @@ def _self_test():
     p = format_prompt("Geography", "Hỏi gì?", opts)
     assert p == format_prompt("Geography", "Hỏi gì?", opts)
     assert p.startswith("Câu hỏi trắc nghiệm môn Geography.") and p.endswith("\nA. một\nB. hai\nC. ba\nD. bốn\nĐáp án:")
+    pe = format_prompt("high_school_biology", "What?", ["w", "x", "y", "z"], "en")
+    assert pe == ("The following are multiple choice questions (with answers) about high school biology.\n\n"
+                  "What?\nA. w\nB. x\nC. y\nD. z\nAnswer:")
+    rec = {"subject": "Geography", "question": "Hỏi gì?", **{f"option_{c}": o for c, o in zip("abcd", opts)}}
+    assert record_prompt(rec) == p and record_prompt({**rec, "language": "vi"}) == p  # old records stay Vietnamese
+    assert record_prompt({**rec, "language": "en"}, 1).endswith("\nA. hai\nB. ba\nC. bốn\nD. một\nAnswer:")
+    try:
+        format_prompt("x", "y", opts, "fr")
+        raise AssertionError("an unknown language was accepted")
+    except ValueError:
+        pass
     # every option sits at every position exactly once across the four shifts
     seen = {(opt, pos) for k in range(4) for pos, opt in enumerate(shifted(opts, k))}
     assert len(seen) == 16 and shifted(opts, 0) == opts

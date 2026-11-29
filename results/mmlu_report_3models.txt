@@ -1,0 +1,49 @@
+cached Qwen/Qwen2.5-0.5B
+Qwen/Qwen2.5-1.5B: 19.1 min, peak GPU 3.62 GiB
+Qwen/Qwen2.5-3B: 37.4 min, peak GPU 6.78 GiB
+=== Qwen/Qwen2.5-0.5B
+  acc per shift: [0.4754, 0.4693, 0.4588, 0.462]
+  acc shift-average 0.4869 +- 0.0083; per category {np.str_('humanities'): 0.4337, np.str_('other'): 0.5379, np.str_('social_sciences'): 0.5628, np.str_('stem'): 0.4428}
+  share predicted A-D (shift 0): [0.293, 0.279, 0.217, 0.211]
+  alpha 0.1 lac_scores q 0.870 cov 0.9006 size 2.804
+  alpha 0.1 aps_scores q 0.918 cov 0.8969 size 2.880
+  alpha 0.1 plain 5 splits: cov 0.8990 (0.0055) size 2.788 (0.027)
+  alpha 0.05 lac_scores q 0.901 cov 0.9492 size 3.121
+  alpha 0.05 aps_scores q 0.959 cov 0.9470 size 3.267
+  alpha 0.05 plain 5 splits: cov 0.9494 (0.0041) size 3.106 (0.021)
+    alpha 0.1 humanities       n  2334 cov 0.862 size 2.835
+    alpha 0.1 other            n  1514 cov 0.914 size 2.656
+    alpha 0.1 social_sciences  n  1524 cov 0.917 size 2.549
+    alpha 0.1 stem             n  1553 cov 0.929 size 3.149
+=== Qwen/Qwen2.5-1.5B
+  acc per shift: [0.5963, 0.5945, 0.5855, 0.5824]
+  acc shift-average 0.6075 +- 0.0081; per category {np.str_('humanities'): 0.5384, np.str_('other'): 0.6614, np.str_('social_sciences'): 0.711, np.str_('stem'): 0.5572}
+  share predicted A-D (shift 0): [0.23, 0.333, 0.207, 0.23]
+  alpha 0.1 lac_scores q 0.877 cov 0.9038 size 2.214
+  alpha 0.1 aps_scores q 0.937 cov 0.9005 size 2.376
+  alpha 0.1 plain 5 splits: cov 0.9040 (0.0069) size 2.218 (0.024)
+  alpha 0.05 lac_scores q 0.948 cov 0.9529 size 2.709
+  alpha 0.05 aps_scores q 0.975 cov 0.9502 size 2.799
+  alpha 0.05 plain 5 splits: cov 0.9509 (0.0054) size 2.702 (0.036)
+    alpha 0.1 humanities       n  2334 cov 0.865 size 2.365
+    alpha 0.1 other            n  1514 cov 0.923 size 2.044
+    alpha 0.1 social_sciences  n  1524 cov 0.912 size 1.854
+    alpha 0.1 stem             n  1553 cov 0.934 size 2.507
+=== Qwen/Qwen2.5-3B
+  acc per shift: [0.6512, 0.651, 0.6432, 0.6417]
+  acc shift-average 0.6614 +- 0.0079; per category {np.str_('humanities'): 0.5841, np.str_('other'): 0.7133, np.str_('social_sciences'): 0.7751, np.str_('stem'): 0.6153}
+  share predicted A-D (shift 0): [0.222, 0.313, 0.228, 0.237]
+  alpha 0.1 lac_scores q 0.850 cov 0.8992 size 1.963
+  alpha 0.1 aps_scores q 0.914 cov 0.8978 size 2.150
+  alpha 0.1 plain 5 splits: cov 0.9025 (0.0048) size 1.975 (0.012)
+  alpha 0.05 lac_scores q 0.923 cov 0.9525 size 2.440
+  alpha 0.05 aps_scores q 0.963 cov 0.9503 size 2.569
+  alpha 0.05 plain 5 splits: cov 0.9500 (0.0043) size 2.409 (0.021)
+    alpha 0.1 humanities       n  2334 cov 0.860 size 2.153
+    alpha 0.1 other            n  1514 cov 0.910 size 1.788
+    alpha 0.1 social_sciences  n  1524 cov 0.931 size 1.636
+    alpha 0.1 stem             n  1553 cov 0.917 size 2.171
+=== McNemar (exact, shift-average predictions, all 13,826 questions)
+  Qwen/Qwen2.5-0.5B vs Qwen/Qwen2.5-1.5B: n10 1149 n01 2816 p 4.47e-159
+  Qwen/Qwen2.5-0.5B vs Qwen/Qwen2.5-3B: n10 1093 n01 3505 p 4.14e-291
+  Qwen/Qwen2.5-1.5B vs Qwen/Qwen2.5-3B: n10 814 n01 1559 p 1.58e-53

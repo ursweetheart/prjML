@@ -1,6 +1,6 @@
 """A.1 check: our scorer against lm-eval on 100 seeded test-split questions, same prompts, same model.
 
-Run: uv run python -m machinelearningproject.check_scorer [--model NAME]   (downloads the model, about 1 GB)
+Run: uv run python -m machinelearningproject.check_scorer [--model NAME] [--data vnhsge|mmlu]   (downloads the model, about 1 GB)
 Spec: openspec/specs/choice-scorer/spec.md (while in flight: openspec/changes/choice-scorer/)
 """
 
@@ -17,11 +17,11 @@ import torch
 from transformers import AutoModelForCausalLM, AutoTokenizer
 
 from machinelearningproject.scorer import (
-    LETTERS, format_prompt, letter_logprobs, position_bias, record_options, score_records,
+    LETTERS, letter_logprobs, position_bias, record_prompt, score_records,
 )
 
 ROOT = Path(__file__).resolve().parents[2]
-DATA = ROOT / "data/processed/vnhsge.jsonl"
+DATASETS = {"vnhsge": ROOT / "data/processed/vnhsge.jsonl", "mmlu": ROOT / "data/processed/mmlu.jsonl"}
 N, SEED, TOLERANCE = 100, 0, 0.01
 
 TASK_YAML = """task: vnhsge_check
@@ -41,8 +41,9 @@ metric_list:
 """  # the default target delimiter is one space, so the continuation is " A".." D", as in our scorer
 
 
-def sample_records():
-    records = [json.loads(line) for line in DATA.read_text(encoding="utf-8").splitlines()]
+def sample_records(path):
+    with path.open(encoding="utf-8") as f:  # not splitlines(): it also splits at U+0085 and U+2028 inside strings
+        records = [json.loads(line) for line in f]
     test = sorted((r for r in records if r["split"] == "test"), key=lambda r: r["id"])
     return random.Random(SEED).sample(test, N)  # sorted first, so the sample does not depend on file order
 
@@ -55,7 +56,7 @@ def lm_eval_predictions(model_name, records, dtype):
         prompts = Path(tmp) / "prompts.jsonl"
         with prompts.open("w", encoding="utf-8") as f:
             for r in records:
-                prompt = format_prompt(r["subject"], r["question"], record_options(r))
+                prompt = record_prompt(r)
                 f.write(json.dumps({"prompt": prompt, "label": LETTERS.index(r["answer"])}, ensure_ascii=False) + "\n")
         (Path(tmp) / "vnhsge_check.yaml").write_text(TASK_YAML.format(path=prompts), encoding="utf-8")
         res = simple_evaluate(
@@ -71,8 +72,10 @@ def lm_eval_predictions(model_name, records, dtype):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--model", default="Qwen/Qwen2.5-0.5B")
-    name = ap.parse_args().model
-    records = sample_records()
+    ap.add_argument("--data", choices=sorted(DATASETS), default="vnhsge")
+    args = ap.parse_args()
+    name = args.model
+    records = sample_records(DATASETS[args.data])
     gold = np.array([LETTERS.index(r["answer"]) for r in records])
     device = "cuda" if torch.cuda.is_available() else "cpu"
     dtype = "float16" if device == "cuda" else "float32"
@@ -83,7 +86,7 @@ def main():
     ours = scores[:, 0]
     assert np.isfinite(ours).all() and np.allclose(np.exp(ours).sum(-1), 1, atol=1e-5), "scores are not a normalised distribution"
     print("scores are finite and each row sums to 1")
-    prompts = [format_prompt(r["subject"], r["question"], record_options(r)) for r in records[:16]]
+    prompts = [record_prompt(r) for r in records[:16]]
     drift16 = np.abs(letter_logprobs(model, tok, prompts, batch_size=1) - letter_logprobs(model, tok, prompts, batch_size=8)).max()
     del model
     gc.collect()
@@ -101,7 +104,7 @@ def main():
     torch.cuda.empty_cache()
     acc_lm, lm_pred = lm_eval_predictions(name, records, dtype)
 
-    print(f"\nmodel {name}, {N} test questions, seed {SEED}")
+    print(f"\nmodel {name}, data {args.data}, {N} test questions, seed {SEED}")
     print(f"accuracy: scorer {acc_ours:.3f}, lm-eval {acc_lm:.3f}, difference {abs(acc_ours - acc_lm):.3f}")
     print(f"questions where the predicted letter differs: {int((ours_pred != np.array(lm_pred)).sum())} of {N}")
     print("\naccuracy per option shift (original order mapped back):")
