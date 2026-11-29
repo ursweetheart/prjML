@@ -141,3 +141,33 @@ On success the conversion SHALL print the number of kept records per subject and
 #### Scenario: Summary
 - **WHEN** the conversion finishes
 - **THEN** it prints kept counts per (subject, exam_type), dropped counts per reason, and the calibration and test totals
+
+### Requirement: English benchmark from MMLU
+`convert_mmlu` SHALL write the MMLU test set (`data/raw/mmlu/data.tar`, read without extraction) to `data/processed/mmlu.jsonl` in the same record schema, plus `language` (`en`), `category` (`stem`, `humanities`, `social_sciences` or `other`, the four MMLU groups) and `refers_to_options`. `id` SHALL be `mmlu:<subject>_test:<row>`, `exam` `MMLU test`, `exam_type` `benchmark`, `year` `unknown (≤2020)`, and `retrieved_at` the UTC date of the archive file. Text SHALL be NFC with every line break written as `\n`.
+
+#### Scenario: Option that names other options by letter
+- **WHEN** an option is `Both A and B`, `neither (a) nor (b)` or `(A), (B), and (C)`
+- **THEN** the question is dropped with reason `letter reference`, because a cyclic option shift would make it point at the wrong options
+
+#### Scenario: All or none of the above
+- **WHEN** an option is `All of the above` or `None of these`
+- **THEN** the question is kept with `refers_to_options` true
+
+#### Scenario: Text that only looks like a letter list
+- **WHEN** an option is `a,b in H=> a * b in H` or `C, C++`
+- **THEN** the question is kept
+
+#### Scenario: Repeated option or duplicate question
+- **WHEN** two options of a question are equal ignoring case, or a question with the same stem and options (ignoring case and whitespace) was already kept
+- **THEN** the question is dropped with reason `repeated option` or `duplicate`
+
+#### Scenario: Split
+- **WHEN** the conversion finishes
+- **THEN** half of each subject (rounded down) is `calibration` and the rest `test`, by a shuffle with seed 0, and a rerun on the same archive writes an identical file
+
+### Requirement: The scorer prompt follows the record language
+`record_prompt` SHALL use the English template `The following are multiple choice questions (with answers) about <subject with spaces>.` … `Answer:` for records with `language` `en`, and the Vietnamese template for records with `language` `vi` or no `language` field.
+
+#### Scenario: Vietnamese records without the field
+- **WHEN** a record from `vnhsge.jsonl` is scored
+- **THEN** its prompt is the same as before the field existed

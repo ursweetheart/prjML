@@ -13,6 +13,28 @@ uv run python -m machinelearningproject.convert_vnhsge
 
 This writes `data/processed/vnhsge.jsonl` (one question per line, with a calibration/test split) and `data/processed/vnhsge_dropped.jsonl` (every skipped item with its reason). The output is identical on every run for the same clone.
 
+### English benchmark (MMLU)
+
+The English benchmark is the MMLU test set (Hendrycks et al., 2021, ICLR; MIT license). It uses only the standard library:
+
+```bash
+mkdir -p data/raw/mmlu
+curl -L -o data/raw/mmlu/data.tar https://people.eecs.berkeley.edu/~hendrycks/data.tar
+python -m machinelearningproject.convert_mmlu      # or: uv run python -m ...
+```
+
+This writes `data/processed/mmlu.jsonl` and `data/processed/mmlu_dropped.jsonl`. The CSV files are read from the archive directly. Records follow the VNHSGE schema, plus three fields: `language` (`en`), `category` (stem, humanities, social_sciences, other) and `refers_to_options`. Preprocessing:
+
+- NFC Unicode and trimmed whitespace;
+- drop questions whose options name other options by letter ("Both A and B", "neither (a) nor (b)"), because a cyclic option shift makes them point at the wrong options (97);
+- keep "All/None of the above" questions, whose meaning survives a shift, but set `refers_to_options` so the position-bias analysis can leave them out (558);
+- drop questions with two identical options (14) and duplicate questions (105, first copy kept);
+- split calibration/test 50/50 stratified by subject, seed 0.
+
+Result: 13,826 questions in 57 subjects (calibration 6,901, test 6,925; 46 to 767 test questions per subject). The output is identical on every run for the same archive (its sha256 is printed). `year` is `unknown (≤2020)`: MMLU was published in 2020, before the cutoff of every model we use, so it sits on the pre-cutoff side of the contamination check.
+
+The scorer picks the prompt from `language`: English records get lm-eval's MMLU template (`The following are multiple choice questions (with answers) about <subject>. ... Answer:`); records without the field are Vietnamese, as before. Check it against lm-eval with `uv run python -m machinelearningproject.check_scorer --data mmlu`.
+
 ## Tiny Transformer
 
 A character-level decoder-only Transformer pair (target and draft), written from scratch in `src/machinelearningproject/tiny_transformer.py`. It is the test bed for the quantizer and speculative decoding; it does not answer exam questions.
