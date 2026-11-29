@@ -1,0 +1,41 @@
+model Qwen/Qwen2.5-0.5B, device Tesla T4, scoring 8.8 min
+data vnhsge.jsonl sha256 e9faba66b8094063..., 15827 records (calibration 7909, test 7918)
+
+== A.1 accuracy
+  shift 0: acc 0.3661
+  shift 1: acc 0.3644
+  shift 2: acc 0.3586
+  shift 3: acc 0.3570
+  shift average: acc 0.4076 ± 0.0077 (95% normal CI)
+== A.1 position bias, shift 0 (share predicted / share correct)
+  A: 0.558 / 0.256
+  B: 0.166 / 0.254
+  C: 0.164 / 0.253
+  D: 0.112 / 0.237
+== A.1 accuracy per subject (shift average)
+  Biology          n  1845  acc 0.3062
+  Chemistry        n  1945  acc 0.3116
+  CivicEducation   n  1879  acc 0.5482
+  English          n  2491  acc 0.5697
+  Geography        n  1824  acc 0.3580
+  History          n  1971  acc 0.4176
+  Mathematics      n  2030  acc 0.3507
+  Physics          n  1842  acc 0.3491
+
+== A.2 conformal on shift-average probabilities, official calibration/test split
+  alpha 0.1 lac_scores q 0.785 coverage 0.9009 size 3.111 empty 0.000
+  alpha 0.1 aps_scores q 0.870 coverage 0.8939 size 3.231 empty 0.000
+  alpha 0.05 lac_scores q 0.811 coverage 0.9519 size 3.410 empty 0.000
+  alpha 0.05 aps_scores q 0.932 coverage 0.9481 size 3.581 empty 0.000
+== A.2 five random 50/50 re-splits, plain score: mean (SD)
+  alpha 0.1: coverage 0.8999 (0.0053), size 3.106 (0.022)
+  alpha 0.05: coverage 0.9518 (0.0048), size 3.411 (0.022)
+== A.2 coverage per subject, alpha 0.1, plain, one threshold for all subjects
+  Biology          n   923  coverage 0.911  size 3.436
+  Chemistry        n   973  coverage 0.972  size 3.782
+  CivicEducation   n   940  coverage 0.839  size 2.319
+  English          n  1246  coverage 0.843  size 2.160
+  Geography        n   913  coverage 0.882  size 3.187
+  History          n   986  coverage 0.820  size 2.625
+  Mathematics      n  1016  coverage 0.995  size 3.932
+  Physics          n   921  coverage 0.958  size 3.710
