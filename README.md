@@ -35,6 +35,23 @@ Result: 13,826 questions in 57 subjects (calibration 6,901, test 6,925; 46 to 76
 
 The scorer picks the prompt from `language`: English records get lm-eval's MMLU template (`The following are multiple choice questions (with answers) about <subject>. ... Answer:`); records without the field are Vietnamese, as before. Check it against lm-eval with `uv run python -m machinelearningproject.check_scorer --data mmlu`.
 
+### Dated English benchmark (Daily Oracle), for the contamination check
+
+VNHSGE and MMLU are both older than every model we use. Daily Oracle (Dai et al., ICML 2025; CC-BY-4.0) dates each four-option question by the news article it was written from (2020-01-01 to 2026-07-18), so one file has questions on both sides of a model's training cutoff. The download is pinned to one revision:
+
+```bash
+mkdir -p data/raw/dailyoracle
+curl -L -o data/raw/dailyoracle/mc_questions_2020-01-01_2026-07-18.csv \
+  https://huggingface.co/datasets/agentic-learning-ai-lab/daily-oracle/resolve/455b35b2a2415034b05ef91e56c80191fef4a737/mc_questions_2020-01-01_2026-07-18.csv
+uv run python -m machinelearningproject.convert_dailyoracle
+```
+
+This writes `data/processed/dailyoracle.jsonl` (18,555 questions, the MMLU fields plus `date`) and `dailyoracle_dropped.jsonl` (2 rows). The split is calibration/test 50/50 within each (category, month). The output is byte-identical on every run.
+
+On Colab, open `notebooks/dailyoracle_preprocess.ipynb` (also on Drive as `My Drive/prjML/dailyoracle_preprocess.ipynb`). It needs only a CPU runtime. It reads the raw file from `My Drive/prjML/dailyoracle/raw/` (the CSV, or `.csv.gz`; if neither is there, it downloads the pinned revision), checks its sha256, runs the same conversion, and writes both JSONL files to `My Drive/prjML/dailyoracle/`.
+
+For D.2, compare questions dated 2024-09-19 to 2025-06-30 with an equally long window before the cutoff. Leave out questions from 2025-07-01 on, because they were made by a different generator. See `docs/datasheet_dailyoracle.md`.
+
 ## Tiny Transformer
 
 A character-level decoder-only Transformer pair (target and draft), written from scratch in `src/machinelearningproject/tiny_transformer.py`. It is the test bed for the quantizer and speculative decoding; it does not answer exam questions.
