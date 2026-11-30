@@ -1,0 +1,660 @@
+% Phần B: chứng minh lý thuyết. Cần: amsmath, amssymb, amsthm, booktabs và các môi trường
+% dinhly, bode, nhanxet (xem report/phan_b_rieng.tex).
+
+\providecommand{\buoc}[2]{\par\medskip\noindent\textbf{Bước #1: #2.}\ }
+
+\section{Chứng minh lý thuyết}
+\label{sec:phan-b}
+
+Ký hiệu chung trong phần này:
+\begin{itemize}
+  \item $\mathbf 1\{A\}$ là hàm chỉ thị: bằng $1$ nếu $A$ xảy ra và bằng $0$ nếu không.
+  \item $(z)_+ = \max\{z, 0\}$ là phần dương của số thực $z$.
+  \item $\lceil z \rceil$ là số nguyên nhỏ nhất lớn hơn hoặc bằng $z$. Ta luôn có $z \le \lceil z \rceil < z + 1$.
+\end{itemize}
+Mỗi mục được trình bày theo cùng một thứ tự: đề bài, ký hiệu và giả thiết, ý tưởng, các bước chứng minh, và cuối cùng là đối chiếu với kết quả thực nghiệm của dự án.
+
+%==================================================================================================
+\subsection*{B.1. Bảo đảm độ phủ của conformal prediction}
+\label{sec:b1}
+
+\begin{quote}
+\textit{Đề bài.} Giả sử $(X_i, Y_i)_{i=1}^{n+1}$ hoán đổi được và $\hat q$ là giá trị thứ $\lceil (n+1)(1-\alpha) \rceil$ trong các điểm calibration đã sắp xếp. Chứng minh rằng tập $\mathcal C(x) = \{y : s(x, y) \le \hat q\}$ thỏa mãn
+\[
+  1 - \alpha \le \Pr\big(Y_{n+1} \in \mathcal C(X_{n+1})\big) \le 1 - \alpha + \frac{1}{n+1},
+\]
+trong đó cận trên cần các điểm khác nhau hầu chắc chắn.
+\end{quote}
+
+\paragraph{Ký hiệu và giả thiết.}
+\begin{itemize}
+  \item \emph{Hoán đổi được} (exchangeable): với mọi hoán vị $\sigma$ của $\{1, \dots, n+1\}$, hai vector
+  \[
+    (Z_{\sigma(1)}, \dots, Z_{\sigma(n+1)}) \quad\text{và}\quad (Z_1, \dots, Z_{n+1})
+  \]
+  có cùng phân phối đồng thời, trong đó $Z_i = (X_i, Y_i)$. Dữ liệu độc lập cùng phân phối (i.i.d.) là một trường hợp riêng.
+  \item Hàm điểm $s(x, y)$ được cố định trước và không học từ dữ liệu calibration. Trong dự án, $s$ tính từ xác suất của mô hình đã huấn luyện sẵn (Qwen2.5), với $s = 1 - \hat p(y \mid x)$ (LAC) hoặc điểm APS. Điểm APS dùng thêm một số ngẫu nhiên $U_i \sim \mathrm{Uniform}[0,1)$ độc lập cho mỗi câu. Khi đó ta xét $Z_i = (X_i, Y_i, U_i)$, và các $Z_i$ vẫn hoán đổi được.
+  \item Điểm của đáp án đúng: $S_i = s(X_i, Y_i)$ với $i = 1, \dots, n+1$ (với APS, điểm còn phụ thuộc $U_i$: $S_i = s(X_i, Y_i, U_i)$; mọi lập luận dưới đây giữ nguyên). Các chỉ số $i \le n$ là câu calibration, $i = n+1$ là câu kiểm tra.
+  \item $\alpha \in (0, 1)$ và $k = \lceil (n+1)(1-\alpha) \rceil$. Vì $(n+1)(1-\alpha) > 0$ nên $k \ge 1$.
+  \item $S_{(1)} \le S_{(2)} \le \dots \le S_{(n)}$: $n$ điểm calibration sau khi sắp xếp tăng dần.
+  \item $T_{(1)} \le T_{(2)} \le \dots \le T_{(n+1)}$: toàn bộ $n+1$ điểm (gồm cả $S_{n+1}$) sau khi sắp xếp tăng dần.
+  \item Ngưỡng: $\hat q = S_{(k)}$ nếu $k \le n$, và $\hat q = +\infty$ nếu $k > n$ (không đủ điểm, ta giữ mọi đáp án).
+\end{itemize}
+
+\paragraph{Ý tưởng.} Nhờ tính hoán đổi được, điểm của câu kiểm tra ``không có gì đặc biệt'' so với $n$ điểm calibration. Khi không có điểm trùng nhau, thứ hạng của nó trong $n+1$ điểm rơi vào mỗi vị trí với khả năng như nhau, nên xác suất nó nằm trong $k$ vị trí nhỏ nhất bằng $k/(n+1)$. Số $k$ được chọn sao cho tỉ số này vừa đủ đạt $1 - \alpha$. Khi có điểm trùng nhau, xác suất này chỉ có thể lớn hơn.
+
+\buoc{1}{Đưa về một biến cố trên điểm số}
+Theo định nghĩa của $\mathcal C$:
+\[
+  Y_{n+1} \in \mathcal C(X_{n+1}) \iff s(X_{n+1}, Y_{n+1}) \le \hat q \iff S_{n+1} \le \hat q .
+\]
+Vậy ta cần chứng minh $1 - \alpha \le \Pr(S_{n+1} \le \hat q) \le 1 - \alpha + \frac{1}{n+1}$.
+
+\buoc{2}{Trường hợp $k > n$}
+Khi đó $\hat q = +\infty$, nên $S_{n+1} \le \hat q$ luôn đúng và $\Pr(S_{n+1} \le \hat q) = 1$.
+\begin{itemize}
+  \item Cận dưới: $1 \ge 1 - \alpha$, hiển nhiên.
+  \item Cận trên: ta chứng minh $k > n$ kéo theo $(n+1)(1-\alpha) > n$. Thật vậy, nếu $(n+1)(1-\alpha) \le n$ thì $n$ là một số nguyên lớn hơn hoặc bằng $(n+1)(1-\alpha)$; vì $k$ là số nguyên \emph{nhỏ nhất} như vậy nên $k \le n$, trái với giả thiết. Chia $(n+1)(1-\alpha) > n$ cho $n+1$:
+  \[
+    1 - \alpha > \frac{n}{n+1} = 1 - \frac{1}{n+1}
+    \quad\Longrightarrow\quad
+    1 - \alpha + \frac{1}{n+1} > 1 = \Pr(S_{n+1} \le \hat q) .
+  \]
+\end{itemize}
+Từ đây trở đi ta giả sử $k \le n$, nên $\hat q = S_{(k)}$.
+
+\buoc{3}{Thay $S_{(k)}$ bằng $T_{(k)}$}
+Ta chứng minh bổ đề sau. Nó cho phép thay ngưỡng tính trên $n$ điểm bằng một đại lượng tính trên cả $n+1$ điểm, là đại lượng đối xứng giữa các chỉ số.
+
+\begin{bode}\label{bd:b1-thuhang}
+Với $k \le n$: \quad $S_{n+1} \le S_{(k)} \iff S_{n+1} \le T_{(k)}$.
+\end{bode}
+\begin{proof}
+\emph{Chiều ($\Leftarrow$).} Trước hết ta chứng minh $T_{(k)} \le S_{(k)}$. Các điểm $S_{(1)}, \dots, S_{(k)}$ là $k$ phần tử của tập $n+1$ điểm, và cả $k$ phần tử đều nhỏ hơn hoặc bằng $S_{(k)}$. Vậy tập $n+1$ điểm có ít nhất $k$ phần tử nhỏ hơn hoặc bằng $S_{(k)}$, nên phần tử nhỏ thứ $k$ của nó, là $T_{(k)}$, không vượt quá $S_{(k)}$. Do đó nếu $S_{n+1} \le T_{(k)}$ thì $S_{n+1} \le T_{(k)} \le S_{(k)}$.
+
+\emph{Chiều ($\Rightarrow$).} Chứng minh phản chứng. Giả sử $S_{n+1} \le S_{(k)}$ nhưng $S_{n+1} > T_{(k)}$.
+\begin{enumerate}
+  \item Các phần tử $T_{(1)}, \dots, T_{(k)}$ đều nhỏ hơn hoặc bằng $T_{(k)}$, nên đều nhỏ hơn hẳn $S_{n+1}$.
+  \item Do đó không phần tử nào trong $k$ phần tử này là $S_{n+1}$. Vậy chúng là $k$ điểm calibration.
+  \item Có ít nhất $k$ điểm calibration nhỏ hơn hẳn $S_{n+1}$, nên điểm calibration nhỏ thứ $k$ cũng nhỏ hơn hẳn $S_{n+1}$: $S_{(k)} < S_{n+1}$.
+  \item Điều này mâu thuẫn với giả thiết $S_{n+1} \le S_{(k)}$. \qedhere
+\end{enumerate}
+\end{proof}
+
+Theo Bước 1 và Bổ đề~\ref{bd:b1-thuhang}: \quad $\Pr\big(Y_{n+1} \in \mathcal C(X_{n+1})\big) = \Pr\big(S_{n+1} \le T_{(k)}\big)$.
+
+\buoc{4}{Mọi chỉ số có cùng xác suất}
+Đặt $A_j = \{S_j \le T_{(k)}\}$ với $j = 1, \dots, n+1$. Ta chứng minh $\Pr(A_j) = \Pr(A_{n+1})$ với mọi $j$.
+\begin{enumerate}
+  \item Gọi $\sigma$ là hoán vị đổi chỗ $j$ và $n+1$, giữ nguyên các chỉ số khác. Theo tính hoán đổi được, vector $(S_{\sigma(1)}, \dots, S_{\sigma(n+1)})$ có cùng phân phối với $(S_1, \dots, S_{n+1})$. (Các $S_i$ là cùng một hàm $s$ áp dụng lên từng $Z_i$, nên tính hoán đổi được truyền từ $Z$ sang $S$.)
+  \item $T_{(k)}$ chỉ phụ thuộc vào \emph{tập hợp} các giá trị, không phụ thuộc thứ tự của chúng, nên giữ nguyên khi đổi chỗ $S_j$ và $S_{n+1}$.
+  \item Vậy cặp $(S_{n+1}, T_{(k)})$ tính trên vector đã hoán vị chính là cặp $(S_j, T_{(k)})$ tính trên vector gốc. Hai vector có cùng phân phối, nên hai cặp có cùng phân phối, và $\Pr(S_j \le T_{(k)}) = \Pr(S_{n+1} \le T_{(k)})$.
+\end{enumerate}
+
+\buoc{5}{Biểu diễn xác suất qua một phép đếm}
+Đặt $N_k = \#\{j : S_j \le T_{(k)}\} = \sum_{j=1}^{n+1} \mathbf 1\{A_j\}$. Theo Bước 4 và tính tuyến tính của kỳ vọng:
+\[
+  (n+1)\,\Pr(A_{n+1}) = \sum_{j=1}^{n+1} \Pr(A_j) = \sum_{j=1}^{n+1} \mathbb E\big[\mathbf 1\{A_j\}\big] = \mathbb E\Big[\sum_{j=1}^{n+1} \mathbf 1\{A_j\}\Big] = \mathbb E[N_k].
+\]
+Vậy
+\[
+  \Pr\big(Y_{n+1} \in \mathcal C(X_{n+1})\big) = \Pr(A_{n+1}) = \frac{\mathbb E[N_k]}{n+1}.
+\]
+
+\buoc{6}{Cận dưới}
+$k$ phần tử nhỏ nhất $T_{(1)}, \dots, T_{(k)}$ đều nhỏ hơn hoặc bằng $T_{(k)}$, nên luôn có $N_k \ge k$ và $\mathbb E[N_k] \ge k$. Do $k = \lceil (n+1)(1-\alpha) \rceil \ge (n+1)(1-\alpha)$:
+\[
+  \Pr\big(Y_{n+1} \in \mathcal C(X_{n+1})\big) = \frac{\mathbb E[N_k]}{n+1} \ge \frac{k}{n+1} \ge \frac{(n+1)(1-\alpha)}{n+1} = 1 - \alpha .
+\]
+
+\buoc{7}{Cận trên (khi các điểm khác nhau)}
+Nếu $S_1, \dots, S_{n+1}$ đôi một khác nhau thì có đúng $k$ phần tử nhỏ hơn hoặc bằng $T_{(k)}$ (là $T_{(1)}, \dots, T_{(k)}$), nên $N_k = k$ hầu chắc chắn. Do $\lceil z \rceil < z + 1$:
+\[
+  \Pr\big(Y_{n+1} \in \mathcal C(X_{n+1})\big) = \frac{k}{n+1} < \frac{(n+1)(1-\alpha) + 1}{n+1} = 1 - \alpha + \frac{1}{n+1} .
+\]
+
+\buoc{8}{Kết luận}
+Bước 2 (trường hợp $k > n$) cùng Bước 6 và 7 (trường hợp $k \le n$) cho
+\[
+  1 - \alpha \le \Pr\big(Y_{n+1} \in \mathcal C(X_{n+1})\big) \le 1 - \alpha + \frac{1}{n+1}. \qquad \blacksquare
+\]
+
+\begin{nhanxet}
+\begin{enumerate}
+  \item \emph{Xác suất được lấy theo những gì.} Xác suất được lấy đồng thời theo cách rút tập calibration và câu kiểm tra. Đây là độ phủ \emph{biên} (marginal). Định lý không bảo đảm độ phủ khi đã cố định một tập calibration, cũng không bảo đảm cho từng môn học. Điều này giải thích vì sao ở A.2, với một ngưỡng chung, độ phủ theo môn dao động từ $0{,}82$ (Lịch sử) đến $0{,}995$ (Toán).
+  \item \emph{Vì sao cận trên cần điểm khác nhau.} Nếu có điểm bằng nhau thì có thể $N_k > k$ (ví dụ $T_{(k)} = T_{(k+1)}$), và độ phủ có thể vượt $1 - \alpha + \frac{1}{n+1}$. Điểm LAC $1 - \hat p$ có thể trùng nhau, nhất là khi mô hình chạy ở float16. Số ngẫu nhiên $U_i$ của APS làm điểm có phân phối liên tục, nên các điểm khác nhau hầu chắc chắn.
+  \item \emph{Tính hoán đổi được trong dự án.} Tập calibration và tập test được chia ngẫu nhiên từ cùng một tập câu hỏi (xáo trộn với seed cố định trong \texttt{convert\_vnhsge.py}), và mô hình không được huấn luyện trên tập calibration. Vì vậy giả thiết hoán đổi được là hợp lý.
+  \item \emph{Kiểm chứng.} Trên VNHSGE với Qwen2.5-0.5B, $n = 7909$ và $\alpha = 0{,}1$, định lý cho khoảng $[0{,}9;\ 0{,}90013]$. Định lý nói về độ phủ \emph{kỳ vọng} qua các cách chia. Năm lần chia ngẫu nhiên cho độ phủ trung bình $0{,}8999$ (độ lệch chuẩn $0{,}0053$, nên sai số chuẩn của trung bình là $0{,}0053/\sqrt5 \approx 0{,}0024$). Giá trị này cách khoảng lý thuyết chưa tới một sai số chuẩn.
+\end{enumerate}
+\end{nhanxet}
+
+%==================================================================================================
+\subsection*{B.2. Speculative decoding giữ nguyên phân phối}
+\label{sec:b2}
+
+\begin{quote}
+\textit{Đề bài.} Với phân phối nháp $q$ và phân phối đích $p$ trên một bộ từ vựng hữu hạn, xét quy tắc: rút $x \sim q$, chấp nhận với xác suất $\min\{1, p(x)/q(x)\}$; nếu bị loại, rút từ phân phối tỉ lệ với $(p - q)_+$. Chứng minh rằng token đầu ra có đúng phân phối $p$ và xác suất chấp nhận bằng $1 - d_{\mathrm{TV}}(p, q)$.
+\end{quote}
+
+\paragraph{Ký hiệu.}
+\begin{itemize}
+  \item $V$ là bộ từ vựng hữu hạn. $p$ và $q$ là hai phân phối trên $V$: $p(x), q(x) \ge 0$ và $\sum_x p(x) = \sum_x q(x) = 1$.
+  \item Khoảng cách biến phân toàn phần (total variation): $d_{\mathrm{TV}}(p, q) = \frac12 \sum_{x \in V} |p(x) - q(x)|$.
+  \item Phân phối phần dư: $r(x) = \dfrac{(p(x) - q(x))_+}{Z}$, với $Z = \sum_{y \in V} (p(y) - q(y))_+$.
+  \item $\beta$ là xác suất chấp nhận token nháp.
+\end{itemize}
+
+\paragraph{Ý tưởng.} Bước chấp nhận tạo ra đúng phần xác suất $\min\{p(x), q(x)\}$ cho mỗi token. Phần còn thiếu để đạt tới $p(x)$ là $(p(x) - q(x))_+$. Bước rút lại khi bị loại bù đúng phần thiếu đó.
+
+\buoc{1}{Hai đẳng thức về phần dương}
+\begin{bode}\label{bd:b2-tv}
+(a) $\displaystyle \sum_x (p(x) - q(x))_+ = d_{\mathrm{TV}}(p,q)$; \quad (b) $\displaystyle \sum_x \min\{p(x), q(x)\} = 1 - d_{\mathrm{TV}}(p,q)$; \quad (c) $\min\{p(x), q(x)\} + (p(x) - q(x))_+ = p(x)$ với mọi $x$.
+\end{bode}
+\begin{proof}
+Với mọi số thực $a$, xét hai trường hợp $a \ge 0$ và $a < 0$ ta được
+\[
+  a = (a)_+ - (-a)_+ , \qquad |a| = (a)_+ + (-a)_+ .
+\]
+\emph{(a)} Áp dụng với $a = p(x) - q(x)$ và cộng theo $x$:
+\begin{gather*}
+  \sum_x (p - q)_+ - \sum_x (q - p)_+ = \sum_x (p(x) - q(x)) = 1 - 1 = 0, \\
+  \sum_x (p - q)_+ + \sum_x (q - p)_+ = \sum_x |p(x) - q(x)| .
+\end{gather*}
+Đẳng thức thứ nhất cho hai tổng bằng nhau. Thay vào đẳng thức thứ hai: $2\sum_x (p - q)_+ = \sum_x |p - q|$, tức là $\sum_x (p - q)_+ = d_{\mathrm{TV}}(p, q)$.
+
+\emph{(c)} Nếu $p(x) \le q(x)$: $\min\{p, q\} = p$ và $(p - q)_+ = 0$, tổng bằng $p(x)$. Nếu $p(x) > q(x)$: $\min\{p, q\} = q$ và $(p - q)_+ = p - q$, tổng bằng $q + p - q = p(x)$.
+
+\emph{(b)} Từ (c), $\min\{p(x), q(x)\} = p(x) - (p(x) - q(x))_+$. Cộng theo $x$ và dùng (a): $\sum_x \min\{p, q\} = 1 - d_{\mathrm{TV}}(p, q)$.
+\end{proof}
+
+\buoc{2}{Xác suất rút được $x$ và chấp nhận nó}
+\begin{itemize}
+  \item Nếu $q(x) = 0$: $x$ không bao giờ được rút, nên xác suất này bằng $0$. Vì $p(x) \ge 0$, ta cũng có $\min\{p(x), q(x)\} = 0$, nên đẳng thức vẫn đúng.
+  \item Nếu $q(x) > 0$: theo quy tắc nhân $\Pr(A \cap B) = \Pr(A)\Pr(B \mid A)$, với $A$ = ``rút được $x$'' (xác suất $q(x)$) và $B$ = ``chấp nhận'' (xác suất có điều kiện $\min\{1, p(x)/q(x)\}$):
+  \[
+    \Pr(\text{rút } x \text{ và chấp nhận}) = q(x) \cdot \min\Big\{1, \frac{p(x)}{q(x)}\Big\} .
+  \]
+  \begin{itemize}
+    \item Nếu $p(x) \ge q(x)$: $\min\{1, p/q\} = 1$, kết quả là $q(x) = \min\{p(x), q(x)\}$.
+    \item Nếu $p(x) < q(x)$: $\min\{1, p/q\} = p/q$, kết quả là $q(x) \cdot \frac{p(x)}{q(x)} = p(x) = \min\{p(x), q(x)\}$.
+  \end{itemize}
+\end{itemize}
+Trong mọi trường hợp: \quad $\Pr(\text{rút } x \text{ và chấp nhận}) = \min\{p(x), q(x)\}$.
+
+\buoc{3}{Xác suất chấp nhận}
+Các biến cố ``rút $x$ và chấp nhận'' với các $x$ khác nhau là rời nhau. Cộng lại và dùng Bổ đề~\ref{bd:b2-tv}(b):
+\[
+  \beta = \Pr(\text{chấp nhận}) = \sum_x \min\{p(x), q(x)\} = 1 - d_{\mathrm{TV}}(p, q) .
+\]
+Đây là vế thứ hai của định lý.
+
+\buoc{4}{Phân phối phần dư được định nghĩa đúng}
+Theo Bổ đề~\ref{bd:b2-tv}(a), $Z = d_{\mathrm{TV}}(p, q) = 1 - \beta = \Pr(\text{bị loại})$.
+\begin{itemize}
+  \item Nếu $\beta = 1$ thì $d_{\mathrm{TV}} = 0$, tức là $p = q$. Mọi token đều được chấp nhận, bước rút lại không bao giờ xảy ra, và đầu ra có phân phối $q = p$. Định lý đúng.
+  \item Nếu $\beta < 1$ thì $Z > 0$, nên $r(x) \ge 0$ và $\sum_x r(x) = Z / Z = 1$. Vậy $r$ là một phân phối hợp lệ.
+\end{itemize}
+Từ đây giả sử $\beta < 1$.
+
+\buoc{5}{Phân phối của token đầu ra}
+Đầu ra bằng $x$ trong đúng hai trường hợp rời nhau: (i) rút được $x$ và chấp nhận; (ii) token nháp bị loại, rồi rút lại từ $r$ được $x$. Lần rút lại được thực hiện độc lập với token nháp đã bị loại, nên xác suất của (ii) bằng $\Pr(\text{bị loại}) \cdot r(x)$. Cộng hai trường hợp:
+\[
+  \Pr(\text{đầu ra} = x) = \underbrace{\min\{p(x), q(x)\}}_{\text{Bước 2}} + \underbrace{(1 - \beta)}_{\Pr(\text{bị loại})} \cdot \underbrace{\frac{(p(x) - q(x))_+}{1 - \beta}}_{r(x),\ Z = 1 - \beta} .
+\]
+Rút gọn $(1-\beta)$ rồi áp dụng Bổ đề~\ref{bd:b2-tv}(c):
+\[
+  \Pr(\text{đầu ra} = x) = \min\{p(x), q(x)\} + (p(x) - q(x))_+ = p(x) .
+\]
+
+\buoc{6}{Kết luận}
+Token đầu ra có phân phối đúng bằng $p$ (Bước 4 và 5), và xác suất chấp nhận bằng $1 - d_{\mathrm{TV}}(p, q)$ (Bước 3). $\blacksquare$
+
+\paragraph{Ví dụ kiểm tra.} Với $V = \{a, b, c\}$, $p = (0{,}5;\ 0{,}3;\ 0{,}2)$ và $q = (0{,}2;\ 0{,}5;\ 0{,}3)$:
+
+\begin{center}
+\begin{tabular}{lccc}
+\toprule
+ & $a$ & $b$ & $c$ \\
+\midrule
+$\min\{p, q\}$ (rút và chấp nhận) & $0{,}2$ & $0{,}3$ & $0{,}2$ \\
+$(p - q)_+$ & $0{,}3$ & $0$ & $0$ \\
+$r = (p - q)_+ / 0{,}3$ & $1$ & $0$ & $0$ \\
+$\min\{p,q\} + 0{,}3 \cdot r$ & $0{,}5$ & $0{,}3$ & $0{,}2$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+Xác suất chấp nhận là $0{,}2 + 0{,}3 + 0{,}2 = 0{,}7$, và $d_{\mathrm{TV}} = \frac12(0{,}3 + 0{,}2 + 0{,}1) = 0{,}3$, nên $1 - d_{\mathrm{TV}} = 0{,}7$. Hàng cuối của bảng đúng bằng $p$.
+
+\begin{nhanxet}
+\begin{enumerate}
+  \item \emph{Nhiều token mỗi lượt.} Khi mô hình nháp đề xuất $\gamma$ token, định lý được áp dụng cho từng vị trí, với $p$ và $q$ là các phân phối có điều kiện trên tiền tố đã được chấp nhận. Sau lần bị loại đầu tiên, các token nháp còn lại bị bỏ. Theo quy tắc nhân xác suất, phân phối đồng thời của chuỗi sinh ra bằng phân phối của mô hình đích.
+  \item \emph{Kiểm chứng (A.4).} Với cặp Qwen2.5-0.5B (nháp) và 1.5B (đích), $N = 200\,000$ lần chạy: kiểm định $\chi^2$ cho giá trị $p$-value $= 0{,}817$, nên không bác bỏ giả thuyết đầu ra có phân phối $p$ của mô hình đích. Tỉ lệ chấp nhận đo được là $0{,}8263$, so với $1 - d_{\mathrm{TV}} = 0{,}8275$; chênh lệch khoảng $1{,}4$ sai số chuẩn.
+\end{enumerate}
+\end{nhanxet}
+
+%==================================================================================================
+\subsection*{B.3. Số token kỳ vọng mỗi lần gọi mô hình đích}
+\label{sec:b3}
+
+\begin{quote}
+\textit{Đề bài.} Với tỉ lệ chấp nhận độc lập $a$ và $\gamma$ token nháp mỗi lượt, chứng minh rằng số token kỳ vọng sinh ra trong mỗi lần gọi mô hình đích bằng $(1 - a^{\gamma+1})/(1 - a)$.
+\end{quote}
+
+\paragraph{Mô tả một lượt và ký hiệu.}
+\begin{enumerate}
+  \item Mô hình nháp đề xuất $\gamma$ token $\tilde x_1, \dots, \tilde x_\gamma$.
+  \item Mô hình đích được gọi \emph{một lần} trên tiền tố cộng với $\gamma$ token nháp, và trả về phân phối $p$ ở cả $\gamma + 1$ vị trí.
+  \item Các token nháp được xét lần lượt theo quy tắc ở B.2. Lượt dừng ở lần bị loại đầu tiên.
+\end{enumerate}
+Gọi $C_i$ là biến cố ``token nháp thứ $i$ được chấp nhận''. Token thứ $i$ chỉ được xét khi $i - 1$ token trước đều được chấp nhận. Giả thiết ``tỉ lệ chấp nhận độc lập $a$'' được hiểu là
+\[
+  \Pr(C_1) = a, \qquad \Pr\big(C_i \mid C_1 \cap \dots \cap C_{i-1}\big) = a \quad (2 \le i \le \gamma).
+\]
+Gọi $N \in \{0, 1, \dots, \gamma\}$ là số token nháp được chấp nhận trước lần bị loại đầu tiên, và $T$ là số token sinh ra trong lượt.
+
+\paragraph{Ý tưởng.} Mỗi lượt sinh ra $N$ token nháp được chấp nhận cộng thêm đúng một token từ mô hình đích. Ta tính $\mathbb E[N]$ bằng công thức tổng đuôi.
+
+\buoc{1}{Mỗi lượt sinh đúng $N + 1$ token}
+Có hai trường hợp.
+\begin{itemize}
+  \item $N < \gamma$: token nháp thứ $N+1$ bị loại. Theo B.2, ta rút một token thay thế từ phần dư $(p - q)_+$. Lượt sinh $N$ token được chấp nhận cộng $1$ token thay thế.
+  \item $N = \gamma$: cả $\gamma$ token đều được chấp nhận. Lần gọi mô hình đích đã cho sẵn $p$ ở vị trí thứ $\gamma + 1$, nên ta rút thêm một token thưởng từ đó mà không tốn thêm lần gọi nào. Lượt sinh $\gamma + 1 = N + 1$ token.
+\end{itemize}
+Vậy $T = N + 1$, và mỗi lượt dùng đúng một lần gọi mô hình đích.
+
+\buoc{2}{Xác suất $N \ge i$}
+Với $1 \le i \le \gamma$, ``có ít nhất $i$ token được chấp nhận'' xảy ra khi và chỉ khi $i$ token đầu đều được chấp nhận: $\{N \ge i\} = C_1 \cap C_2 \cap \dots \cap C_i$. Theo quy tắc nhân xác suất và giả thiết:
+\[
+  \Pr(N \ge i) = \Pr(C_1)\,\Pr(C_2 \mid C_1) \cdots \Pr\big(C_i \mid C_1 \cap \dots \cap C_{i-1}\big) = \underbrace{a \cdot a \cdots a}_{i \text{ lần}} = a^i .
+\]
+
+\buoc{3}{Viết $N$ thành tổng các chỉ thị}
+Với mọi giá trị $N = m \in \{0, \dots, \gamma\}$, trong các chỉ thị $\mathbf 1\{N \ge 1\}, \dots, \mathbf 1\{N \ge \gamma\}$ có đúng $m$ chỉ thị bằng $1$ (những chỉ thị với $i = 1, \dots, m$), các chỉ thị còn lại bằng $0$. Do đó
+\[
+  N = \sum_{i=1}^{\gamma} \mathbf 1\{N \ge i\} .
+\]
+Ví dụ với $\gamma = 4$ và $N = 2$: $\mathbf 1\{N \ge 1\} + \mathbf 1\{N \ge 2\} + \mathbf 1\{N \ge 3\} + \mathbf 1\{N \ge 4\} = 1 + 1 + 0 + 0 = 2$.
+
+\buoc{4}{Lấy kỳ vọng}
+Theo tính tuyến tính của kỳ vọng và Bước 2:
+\[
+  \mathbb E[N] = \sum_{i=1}^{\gamma} \mathbb E\big[\mathbf 1\{N \ge i\}\big] = \sum_{i=1}^{\gamma} \Pr(N \ge i) = \sum_{i=1}^{\gamma} a^i ,
+\]
+và theo Bước 1:
+\[
+  \mathbb E[T] = 1 + \mathbb E[N] = 1 + a + a^2 + \dots + a^\gamma = \sum_{i=0}^{\gamma} a^i .
+\]
+
+\buoc{5}{Tính tổng cấp số nhân}
+Đặt $G = \sum_{i=0}^{\gamma} a^i$. Nhân hai vế với $a$ rồi trừ:
+\[
+  G - aG = (1 + a + \dots + a^\gamma) - (a + a^2 + \dots + a^{\gamma+1}) = 1 - a^{\gamma+1} .
+\]
+Với $a < 1$, chia cho $1 - a > 0$: \quad $G = \dfrac{1 - a^{\gamma+1}}{1 - a}$. Với $a = 1$, $G$ là tổng của $\gamma + 1$ số hạng bằng $1$, nên $G = \gamma + 1$.
+
+\buoc{6}{Kết luận}
+\[
+  \mathbb E[T] = \frac{1 - a^{\gamma+1}}{1 - a} \qquad (0 \le a < 1). \qquad \blacksquare
+\]
+
+\begin{nhanxet}
+\begin{enumerate}
+  \item \emph{Ví dụ.} Với $a = 0{,}8$ và $\gamma = 4$: $\mathbb E[T] = (1 - 0{,}8^5)/0{,}2 = (1 - 0{,}32768)/0{,}2 \approx 3{,}36$ token mỗi lần gọi mô hình đích, so với $1$ token khi sinh thông thường.
+  \item Khi $\gamma \to \infty$, $\mathbb E[T] \to \frac{1}{1-a}$. Tăng $\gamma$ cho lợi ích giảm dần, trong khi chi phí chạy mô hình nháp tăng tuyến tính theo $\gamma$. Nếu mỗi lần gọi mô hình nháp tốn $c$ lần chi phí của mô hình đích, tốc độ tăng lý thuyết là $\mathbb E[T] / (\gamma c + 1)$. Bài C.3 dùng công thức này.
+  \item \emph{Kiểm chứng (A.4).} Với $\gamma = 4$, cặp Qwen2.5-0.5B/1.5B, tỉ lệ chấp nhận đo được $a = 0{,}771$. Công thức cho $3{,}18$ token mỗi lần gọi, thực nghiệm đo được $3{,}08$. Hai số không trùng hoàn toàn vì $a$ thực tế thay đổi theo ngữ cảnh chứ không phải hằng số độc lập, và lượt cuối của mỗi câu bị cắt ở giới hạn độ dài.
+\end{enumerate}
+\end{nhanxet}
+
+%==================================================================================================
+\subsection*{B.4. Sai số của lượng tử hóa đều}
+\label{sec:b4}
+
+\begin{quote}
+\textit{Đề bài.} Với bộ lượng tử hóa đều có bước $\Delta$ và giả thiết sai số phân phối đều trên $[-\Delta/2, \Delta/2]$, chứng minh rằng sai số bình phương trung bình bằng $\Delta^2/12$; chứng minh rằng với mỗi hàng $w$ và đầu vào $x$: $|w^\top x - \hat w^\top x| \le \frac\Delta2 \|x\|_1$, và từ đó giải thích vì sao outlier trong activation làm tăng sai số.
+\end{quote}
+
+\paragraph{Ký hiệu và giả thiết.}
+\begin{itemize}
+  \item Lưới lượng tử là tập các điểm cách đều nhau một khoảng $\Delta$: $\{(j - z)\Delta : j \in \mathbb Z\}$, với $z = 0$ (đối xứng) hoặc $z$ là zero point (bất đối xứng).
+  \item Bộ lượng tử $Q$ đưa mỗi giá trị về điểm lưới gần nhất: $\hat w = Q(w)$. Sai số là $e = w - \hat w$.
+  \item Không có giá trị nào bị cắt (clipping): mọi giá trị nằm trong dải mà lưới biểu diễn được. Trong \texttt{quantizer.py}, bước $\Delta$ của mỗi nhóm được chọn từ $\max|w|$ (đối xứng) hoặc từ $[\min w, \max w]$ (bất đối xứng) của chính nhóm đó. Ở chế độ bất đối xứng, zero point được làm tròn nên đầu mút của dải có thể lệch tối đa nửa bước; khi đó giá trị bị cắt vẫn có sai số không quá $\Delta/2$, nên các kết luận dưới đây không đổi. Hàm \texttt{\_self\_test} kiểm tra $|e| \le \Delta/2$ trên mọi phần tử.
+  \item $\|x\|_1 = \sum_j |x_j|$ là chuẩn $L_1$.
+\end{itemize}
+
+\subsubsection*{Phần 1: Sai số bình phương trung bình bằng $\Delta^2/12$}
+
+\begin{dinhly}\label{dl:b4-mse}
+Nếu $e \sim \mathrm{Uniform}[-\Delta/2, \Delta/2]$ thì $\mathbb E[e] = 0$ và $\mathbb E[e^2] = \Delta^2/12$.
+\end{dinhly}
+\begin{proof}
+\buoc{1}{Hàm mật độ}
+Phân phối đều trên một đoạn dài $\Delta$ có mật độ hằng số $f(t) = 1/\Delta$ với $t \in [-\Delta/2, \Delta/2]$, và bằng $0$ ngoài đoạn. Kiểm tra: $\int_{-\Delta/2}^{\Delta/2} \frac{1}{\Delta}\, dt = \frac{1}{\Delta} \cdot \Delta = 1$.
+
+\buoc{2}{Kỳ vọng bằng $0$}
+\[
+  \mathbb E[e] = \int_{-\Delta/2}^{\Delta/2} t \cdot \frac{1}{\Delta}\, dt = \frac{1}{\Delta} \cdot \frac{t^2}{2} \Big|_{-\Delta/2}^{\Delta/2} = \frac{1}{\Delta} \Big( \frac{\Delta^2}{8} - \frac{\Delta^2}{8} \Big) = 0 .
+\]
+
+\buoc{3}{Mômen bậc hai}
+\[
+  \mathbb E[e^2] = \int_{-\Delta/2}^{\Delta/2} t^2 \cdot \frac{1}{\Delta}\, dt = \frac{1}{\Delta} \cdot \frac{t^3}{3} \Big|_{-\Delta/2}^{\Delta/2} = \frac{1}{3\Delta} \Big( \frac{\Delta^3}{8} - \Big(-\frac{\Delta^3}{8}\Big) \Big) = \frac{1}{3\Delta} \cdot \frac{\Delta^3}{4} = \frac{\Delta^2}{12} .
+\]
+
+\buoc{4}{Kết luận}
+Sai số bình phương trung bình là $\mathrm{MSE} = \mathbb E[e^2] = \Delta^2/12$. Vì $\mathbb E[e] = 0$, đại lượng này cũng chính là phương sai của sai số: $\operatorname{Var}(e) = \mathbb E[e^2] - (\mathbb E[e])^2 = \Delta^2/12$.
+\end{proof}
+
+\subsubsection*{Phần 2: Cận sai số của tích vô hướng}
+
+\begin{dinhly}\label{dl:b4-dot}
+Với mỗi hàng trọng số $w \in \mathbb R^d$ và đầu vào $x \in \mathbb R^d$:
+\quad $\displaystyle |w^\top x - \hat w^\top x| \le \frac{\Delta}{2} \|x\|_1$.
+\end{dinhly}
+\begin{proof}
+\buoc{1}{Mỗi sai số không vượt quá nửa bước}
+Xét một phần tử $w_j$. Vì không bị cắt, $w_j$ nằm giữa hai điểm lưới liên tiếp $g$ và $g + \Delta$. Khoảng cách từ $w_j$ tới hai điểm này cộng lại bằng $\Delta$, nên khoảng cách tới điểm gần hơn không vượt quá $\Delta/2$. $Q$ chọn đúng điểm gần hơn, do đó
+\[
+  |e_j| = |w_j - \hat w_j| \le \frac{\Delta}{2}, \qquad j = 1, \dots, d .
+\]
+Bước này không cần giả thiết phân phối đều; nó đúng với mọi giá trị.
+
+\buoc{2}{Viết sai số tích vô hướng theo $e_j$}
+Do tích vô hướng tuyến tính:
+\[
+  w^\top x - \hat w^\top x = (w - \hat w)^\top x = \sum_{j=1}^{d} e_j x_j .
+\]
+
+\buoc{3}{Bất đẳng thức tam giác}
+Trị tuyệt đối của một tổng không vượt quá tổng các trị tuyệt đối, và $|e_j x_j| = |e_j|\,|x_j|$:
+\[
+  \Big| \sum_{j=1}^{d} e_j x_j \Big| \le \sum_{j=1}^{d} |e_j|\,|x_j| .
+\]
+
+\buoc{4}{Áp dụng Bước 1}
+Thay $|e_j| \le \Delta/2$ vào từng số hạng (vì $|x_j| \ge 0$):
+\[
+  \sum_{j=1}^{d} |e_j|\,|x_j| \le \sum_{j=1}^{d} \frac{\Delta}{2}\,|x_j| = \frac{\Delta}{2} \sum_{j=1}^{d} |x_j| = \frac{\Delta}{2}\|x\|_1 .
+\]
+Ghép Bước 2, 3, 4 ta được điều phải chứng minh.
+\end{proof}
+
+\paragraph{Mở rộng cho lượng tử theo nhóm.} Khi hàng $w$ được chia thành các nhóm $g$, mỗi nhóm có bước $\Delta_g$ riêng, Bước 1 cho $|e_j| \le \Delta_g/2$ với $j$ thuộc nhóm $g$. Lặp lại Bước 2--4 trên từng nhóm:
+\[
+  |w^\top x - \hat w^\top x| \le \sum_{g} \frac{\Delta_g}{2} \|x_g\|_1 \le \frac{\max_g \Delta_g}{2}\, \|x\|_1 ,
+\]
+trong đó $x_g$ là phần của $x$ ứng với nhóm $g$. Hàm \texttt{\_self\_test} trong \texttt{quantizer.py} kiểm tra đúng cận này.
+
+\subsubsection*{Phần 3: Vì sao outlier trong activation làm tăng sai số}
+
+Outlier là một vài kênh $x_j$ có độ lớn vượt xa các kênh còn lại. Có hai cơ chế.
+
+\buoc{1}{Outlier khuếch đại sai số của trọng số}
+Theo Bước 2 của Phần 2, sai số là $\sum_j e_j x_j$: sai số $e_j$ của mỗi trọng số được nhân với $x_j$. Sai số $e_j$ luôn bị chặn bởi $\Delta/2$, nhưng nếu $|x_j|$ rất lớn thì tích $e_j x_j$ cũng rất lớn. Cận $\frac{\Delta}{2}\|x\|_1$ tăng tuyến tính theo độ lớn của outlier.
+
+Ví dụ: $x = (1, 1, 1, 1)$ cho $\|x\|_1 = 4$. Đổi một kênh thành outlier, $x = (1, 1, 1, 100)$, cho $\|x\|_1 = 103$: cận sai số tăng gần $26$ lần, dù trọng số và $\Delta$ không đổi.
+
+Cận trên là trường hợp xấu nhất. Nếu các $e_j$ độc lập, kỳ vọng $0$ và phương sai $\Delta^2/12$ (Phần 1), thì $\operatorname{Var}\big(\sum_j e_j x_j\big) = \frac{\Delta^2}{12}\sum_j x_j^2$, nên sai số điển hình có độ lớn $\frac{\Delta}{\sqrt{12}}\|x\|_2$. Đại lượng này cũng bị các kênh lớn chi phối.
+
+\buoc{2}{Outlier làm bước lượng tử của activation to ra}
+Nếu chính activation cũng được lượng tử đối xứng với $q_{\max}$ mức dương, bước của nó là $\Delta_x = \max_j |x_j| / q_{\max}$. Một outlier làm $\Delta_x$ tăng cho \emph{mọi} kênh dùng chung bước đó. Theo Phần 1, MSE của từng kênh là $\Delta_x^2/12$, tức là tăng theo bình phương.
+
+Ví dụ ở 8 bit ($q_{\max} = 127$): nếu mọi kênh nằm trong $[-1, 1]$ thì $\Delta_x = 1/127 \approx 0{,}008$. Chỉ cần một kênh bằng $100$, ta có $\Delta_x = 100/127 \approx 0{,}79$. Các kênh bình thường (trong $[-1, 1]$) khi đó chỉ còn được làm tròn về $-0{,}79$, $0$ hoặc $0{,}79$. Theo công thức $\Delta_x^2/12$, MSE của chúng tăng khoảng $(100/1)^2 = 10^4$ lần, vì $\Delta_x$ tăng $100$ lần.
+
+\paragraph{Hệ quả.} Outlier trong trọng số gây ra hiện tượng giống Bước 2: một giá trị $|w_j|$ lớn làm $\Delta = \max|w|/q_{\max}$ to ra cho cả nhóm (xem C.2). Đây là lý do dự án lượng tử theo nhóm 64 phần tử: ảnh hưởng của một outlier bị giới hạn trong nhóm của nó. Các phương pháp như LLM.int8() (tách riêng các kênh outlier và giữ chúng ở độ chính xác cao) hay SmoothQuant (chuyển một phần thang đo từ activation sang trọng số) đều nhằm vào hiện tượng này.
+
+\begin{nhanxet}
+\emph{Kiểm chứng (A.3).} Trên 168 lớp Linear của Qwen2.5-0.5B, tỉ số giữa MSE đo được của mỗi lớp và giá trị dự đoán $\overline{\Delta^2}/12$ (trung bình của $\Delta_g^2/12$ trên các nhóm của lớp đó) nằm trong khoảng $0{,}97$--$1{,}01$ ở 8 bit và $0{,}93$--$1{,}01$ ở 4 bit. Như vậy giả thiết sai số phân phối đều mô tả tốt trọng số thật. Tỉ số hơi nhỏ hơn $1$ ở lượng tử đối xứng, một phần vì phần tử có $|w|$ lớn nhất của mỗi nhóm nằm đúng trên lưới nên có sai số bằng $0$.
+\end{nhanxet}
+
+%==================================================================================================
+\subsection*{B.5. Dung lượng KV cache; so sánh MHA và GQA}
+\label{sec:b5}
+
+\begin{quote}
+\textit{Đề bài.} Chứng minh rằng KV cache của một chuỗi dài $n_{\mathrm{ctx}}$ chiếm
+\[
+  2\,n_{\mathrm{layer}}\,n_{\mathrm{ctx}}\,n_{\mathrm{kv}}\,d_{\mathrm{head}}\,b \text{ byte},
+\]
+với $b$ byte cho mỗi phần tử và $n_{\mathrm{kv}}$ đầu key--value; so sánh multi-head attention chuẩn với grouped-query attention (GQA).
+\end{quote}
+
+\paragraph{Ký hiệu.} Transformer chỉ có decoder, gồm $n_{\mathrm{layer}}$ lớp, có mặt nạ nhân quả (causal mask). Các token đầu vào là $x_1, x_2, \dots$ Ở lớp $\ell$, vị trí $t$ có trạng thái ẩn $h^{(\ell)}_t \in \mathbb R^{d_{\mathrm{model}}}$, được chiếu thành:
+\begin{itemize}
+  \item $n_{\mathrm{head}}$ vector truy vấn (query) $u^{(\ell, i)}_t = W_Q^{(\ell, i)} h^{(\ell)}_t$, với $i = 1, \dots, n_{\mathrm{head}}$;
+  \item $n_{\mathrm{kv}}$ cặp khóa và giá trị (key, value) $k^{(\ell, h)}_t = W_K^{(\ell, h)} h^{(\ell)}_t$ và $v^{(\ell, h)}_t = W_V^{(\ell, h)} h^{(\ell)}_t$, với $h = 1, \dots, n_{\mathrm{kv}}$.
+\end{itemize}
+Mỗi vector có $d_{\mathrm{head}}$ chiều. Đầu truy vấn $i$ dùng cặp khóa--giá trị $h(i)$ của nhóm chứa nó. Với MHA, $h(i) = i$.
+
+\paragraph{Ý tưởng.} Ta chỉ ra rằng khóa và giá trị của các vị trí cũ không bao giờ thay đổi và phải được dùng lại ở mỗi bước sinh token. Vì vậy chúng được lưu lại, và chỉ cần đếm số phần tử phải lưu.
+
+\buoc{1}{Attention tại vị trí $t$ cần gì}
+Với mặt nạ nhân quả, đầu ra của đầu truy vấn $i$ tại vị trí $t$ là
+\[
+  o^{(\ell, i)}_t = \sum_{s=1}^{t} \operatorname{softmax}_s\!\Big( \frac{ \big(u^{(\ell,i)}_t\big)^{\!\top} k^{(\ell, h(i))}_s }{ \sqrt{d_{\mathrm{head}}} } \Big)\, v^{(\ell, h(i))}_s .
+\]
+Công thức này dùng truy vấn của vị trí hiện tại $t$, cùng với khóa và giá trị của \emph{mọi} vị trí $s \le t$. Truy vấn của các vị trí cũ $s < t$ không xuất hiện.
+
+\buoc{2}{Khóa và giá trị của vị trí cũ không thay đổi}
+\begin{bode}\label{bd:b5}
+Với mọi lớp $\ell$ và mọi vị trí $s$, $h^{(\ell)}_s$, $k^{(\ell,h)}_s$ và $v^{(\ell,h)}_s$ chỉ phụ thuộc vào các token $x_1, \dots, x_s$.
+\end{bode}
+\begin{proof}
+Quy nạp theo $\ell$.
+
+\emph{Cơ sở ($\ell = 1$).} $h^{(1)}_s$ là embedding của $x_s$ cộng thông tin vị trí $s$, nên chỉ phụ thuộc vào $x_s$.
+
+\emph{Bước quy nạp.} Giả sử $h^{(\ell)}_{s'}$ chỉ phụ thuộc vào $x_1, \dots, x_{s'}$ với mọi $s'$.
+\begin{enumerate}
+  \item Khóa và giá trị $k^{(\ell,h)}_s$, $v^{(\ell,h)}_s$ là phép chiếu tuyến tính của $h^{(\ell)}_s$, nên chỉ phụ thuộc vào $x_1, \dots, x_s$.
+  \item Theo Bước 1, đầu ra attention tại $s$ chỉ dùng $h^{(\ell)}_{s'}$ với $s' \le s$, mà theo giả thiết quy nạp mỗi $h^{(\ell)}_{s'}$ chỉ phụ thuộc vào $x_1, \dots, x_{s'}$, là một phần của $x_1, \dots, x_s$.
+  \item Các phép biến đổi còn lại của lớp (MLP, chuẩn hóa, kết nối tắt) được tính riêng cho từng vị trí.
+\end{enumerate}
+Vậy $h^{(\ell+1)}_s$ chỉ phụ thuộc vào $x_1, \dots, x_s$.
+\end{proof}
+
+\buoc{3}{Vì sao lưu được và phải lưu những gì}
+Theo Bổ đề~\ref{bd:b5}, khi sinh thêm token $x_{t+1}, x_{t+2}, \dots$, khóa và giá trị của các vị trí $s \le t$ không thay đổi. Chúng được tính một lần rồi lưu lại; đó là KV cache. Theo Bước 1, truy vấn của vị trí cũ không bao giờ được dùng lại, nên không cần lưu. Khi ngữ cảnh dài $n_{\mathrm{ctx}}$, cache phải chứa khóa và giá trị của cả $n_{\mathrm{ctx}}$ vị trí, ở mọi lớp và mọi đầu key--value.
+
+\buoc{4}{Đếm số phần tử}
+\begin{center}
+\begin{tabular}{ll}
+\toprule
+Mức & Số phần tử cần lưu \\
+\midrule
+Một lớp, một vị trí, một đầu kv & $d_{\mathrm{head}}$ (khóa) $+\ d_{\mathrm{head}}$ (giá trị) $= 2\,d_{\mathrm{head}}$ \\
+Một lớp, một vị trí, mọi đầu kv & $2\, n_{\mathrm{kv}}\, d_{\mathrm{head}}$ \\
+Một lớp, mọi vị trí & $2\, n_{\mathrm{ctx}}\, n_{\mathrm{kv}}\, d_{\mathrm{head}}$ \\
+Mọi lớp & $2\, n_{\mathrm{layer}}\, n_{\mathrm{ctx}}\, n_{\mathrm{kv}}\, d_{\mathrm{head}}$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\buoc{5}{Đổi sang byte}
+Mỗi phần tử chiếm $b$ byte (ví dụ $b = 2$ ở FP16), nên KV cache chiếm
+\[
+  2\, n_{\mathrm{layer}}\, n_{\mathrm{ctx}}\, n_{\mathrm{kv}}\, d_{\mathrm{head}}\, b \text{ byte}. \qquad \blacksquare
+\]
+Với một batch gồm $B$ chuỗi, kết quả nhân thêm $B$.
+
+\paragraph{So sánh MHA và GQA.}
+\begin{enumerate}
+  \item \emph{Multi-head attention (MHA).} Mỗi đầu truy vấn có cặp khóa--giá trị riêng, nên $n_{\mathrm{kv}} = n_{\mathrm{head}}$. Thường $n_{\mathrm{head}}\, d_{\mathrm{head}} = d_{\mathrm{model}}$, nên
+  \[
+    \text{KV cache}_{\mathrm{MHA}} = 2\, n_{\mathrm{layer}}\, n_{\mathrm{ctx}}\, n_{\mathrm{head}}\, d_{\mathrm{head}}\, b = 2\, n_{\mathrm{layer}}\, n_{\mathrm{ctx}}\, d_{\mathrm{model}}\, b .
+  \]
+  \item \emph{Grouped-query attention (GQA).} $n_{\mathrm{head}}$ đầu truy vấn được chia thành $n_{\mathrm{kv}}$ nhóm, mỗi nhóm $n_{\mathrm{head}}/n_{\mathrm{kv}}$ đầu, dùng chung một cặp khóa--giá trị. Lấy tỉ số hai công thức, mọi thừa số khác triệt tiêu:
+  \[
+    \frac{\text{KV cache}_{\mathrm{MHA}}}{\text{KV cache}_{\mathrm{GQA}}} = \frac{n_{\mathrm{head}}}{n_{\mathrm{kv}}} .
+  \]
+  Trường hợp riêng $n_{\mathrm{kv}} = 1$ là multi-query attention (MQA), cache nhỏ nhất.
+\end{enumerate}
+
+\begin{table}[h]
+\centering
+\caption{KV cache ở FP16 ($b = 2$) cho một chuỗi $n_{\mathrm{ctx}} = 4096$. Cấu hình Qwen2.5 lấy từ \texttt{config.json} của mô hình; cột cuối là kích thước giả định nếu mỗi đầu truy vấn có khóa và giá trị riêng (MHA).}
+\label{tab:b5}
+\small
+\begin{tabular}{lrrrrrrr}
+\toprule
+Mô hình & $n_{\mathrm{layer}}$ & $n_{\mathrm{head}}$ & $n_{\mathrm{kv}}$ & $d_{\mathrm{head}}$ & KiB/token & Cache thật & Nếu MHA \\
+\midrule
+Qwen2.5-0.5B (GQA) & 24 & 14 & 2 & 64  & 12  & 48 MiB  & 336 MiB \\
+Qwen2.5-1.5B (GQA) & 28 & 12 & 2 & 128 & 28  & 112 MiB & 672 MiB \\
+7B của C.1 (MHA) & 32 & 32 & 32 & 128 & 512 & 2048 MiB & 2048 MiB \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Ví dụ tính cho Qwen2.5-0.5B: mỗi token cần $2 \cdot 24 \cdot 2 \cdot 64 \cdot 2 = 12\,288$ byte $= 12$ KiB; nhân với $4096$ token được $48$ MiB. Với MHA, con số này lớn hơn $n_{\mathrm{head}}/n_{\mathrm{kv}} = 14/2 = 7$ lần.
+
+\paragraph{Đánh đổi.}
+\begin{itemize}
+  \item GQA giảm bộ nhớ cache và lượng dữ liệu phải đọc ở mỗi bước sinh token. Ở ngữ cảnh dài, việc đọc cache chiếm phần lớn thời gian, nên GQA giúp sinh token nhanh hơn.
+  \item GQA cũng giảm số tham số của $W_K$ và $W_V$.
+  \item Số phép tính điểm attention không đổi, vì vẫn có $n_{\mathrm{head}}$ truy vấn.
+  \item Cái giá phải trả là khả năng biểu diễn giảm nhẹ. Thực nghiệm của Ainslie và cộng sự (2023) cho thấy chất lượng của GQA gần với MHA và tốt hơn MQA.
+\end{itemize}
+
+%==================================================================================================
+\subsection*{B.6. Kiểm định McNemar}
+\label{sec:b6}
+
+\begin{quote}
+\textit{Đề bài.} Khi so sánh hai mô hình trên cùng $n$ câu hỏi, chứng minh rằng dưới giả thuyết hai mô hình có cùng độ chính xác, số $n_{10}$ câu chỉ mô hình thứ nhất trả lời đúng, với điều kiện biết $n_{10} + n_{01}$, có phân phối $\mathrm{Bin}(n_{10} + n_{01}, 1/2)$; giải thích vì sao kiểm định cặp mạnh hơn so sánh hai tỉ lệ độc lập.
+\end{quote}
+
+\paragraph{Ký hiệu và giả thiết.}
+\begin{itemize}
+  \item Với câu $i$, $c_{1i}, c_{2i} \in \{0, 1\}$ cho biết mô hình 1 và mô hình 2 trả lời đúng ($1$) hay sai ($0$).
+  \item Mỗi câu thuộc đúng một trong bốn loại:
+  \begin{center}
+  \begin{tabular}{lccc}
+  \toprule
+  Loại & Mô hình 1 & Mô hình 2 & Xác suất \\
+  \midrule
+  11 & đúng & đúng & $\pi_{11}$ \\
+  10 & đúng & sai  & $\pi_{10}$ \\
+  01 & sai  & đúng & $\pi_{01}$ \\
+  00 & sai  & sai  & $\pi_{00}$ \\
+  \bottomrule
+  \end{tabular}
+  \end{center}
+  với $\pi_{11} + \pi_{10} + \pi_{01} + \pi_{00} = 1$.
+  \item Các câu hỏi được rút độc lập từ cùng một tổng thể. Gọi $n_{11}, n_{10}, n_{01}, n_{00}$ là số câu thuộc mỗi loại.
+  \item Độ chính xác: $p_1 = \pi_{11} + \pi_{10}$ và $p_2 = \pi_{11} + \pi_{01}$. Đặt $\rho = \pi_{10} + \pi_{01}$ là xác suất hai mô hình bất đồng, và giả sử $\rho > 0$.
+\end{itemize}
+
+\paragraph{Ý tưởng.} Các câu hai mô hình cùng đúng hoặc cùng sai không cho biết mô hình nào tốt hơn. Chỉ các câu bất đồng mới có thông tin. Nếu hai mô hình ngang nhau, mỗi câu bất đồng nghiêng về mô hình 1 hay mô hình 2 với khả năng như nhau, giống như tung đồng xu.
+
+\subsubsection*{Phần 1: Phân phối có điều kiện của $n_{10}$}
+
+\buoc{1}{Viết giả thuyết $H_0$ theo $\pi$}
+\[
+  p_1 - p_2 = (\pi_{11} + \pi_{10}) - (\pi_{11} + \pi_{01}) = \pi_{10} - \pi_{01} .
+\]
+Vậy $H_0 : p_1 = p_2$ tương đương với $\pi_{10} = \pi_{01}$.
+
+\buoc{2}{Gộp các loại đồng ý}
+Gộp loại 11 và 00 thành một loại ``đồng ý'' với xác suất $1 - \rho$. Mỗi câu rơi độc lập vào một trong ba loại: $10$ (xác suất $\pi_{10}$), $01$ (xác suất $\pi_{01}$), ``đồng ý'' (xác suất $1 - \rho$). Vector $(n_{10}, n_{01}, n - n_{10} - n_{01})$ có phân phối đa thức, nên với $j + l \le n$:
+\[
+  \Pr(n_{10} = j,\ n_{01} = l) = \frac{n!}{j!\; l!\; (n - j - l)!}\; \pi_{10}^{\,j}\; \pi_{01}^{\,l}\; (1 - \rho)^{n - j - l} .
+\]
+
+\buoc{3}{Phân phối của tổng $M = n_{10} + n_{01}$}
+Mỗi câu độc lập rơi vào loại ``bất đồng'' với xác suất $\rho$, nên $M$ đếm số lần thành công trong $n$ phép thử độc lập:
+\[
+  \Pr(M = m) = \frac{n!}{m!\; (n - m)!}\; \rho^{m}\; (1 - \rho)^{n - m} .
+\]
+
+\buoc{4}{Lập xác suất có điều kiện}
+Xét $m$ sao cho $\Pr(M = m) > 0$ (để xác suất có điều kiện được định nghĩa) và $0 \le j \le m$. Biến cố $\{n_{10} = j, M = m\}$ trùng với $\{n_{10} = j, n_{01} = m - j\}$. Theo định nghĩa xác suất có điều kiện, rồi thay Bước 2 (với $l = m - j$) và Bước 3:
+\[
+  \Pr(n_{10} = j \mid M = m) = \frac{\Pr(n_{10} = j,\ n_{01} = m - j)}{\Pr(M = m)}
+  = \frac{\dfrac{n!}{j!\,(m-j)!\,(n-m)!}\, \pi_{10}^{\,j}\, \pi_{01}^{\,m-j}\, (1-\rho)^{n-m}}
+         {\dfrac{n!}{m!\,(n-m)!}\, \rho^{m}\, (1-\rho)^{n-m}} .
+\]
+
+\buoc{5}{Rút gọn}
+\begin{itemize}
+  \item Phần giai thừa: $\dfrac{n!}{j!\,(m-j)!\,(n-m)!} \cdot \dfrac{m!\,(n-m)!}{n!} = \dfrac{m!}{j!\,(m-j)!} = \dbinom{m}{j}$.
+  \item Thừa số $(1-\rho)^{n-m}$ ở tử và mẫu triệt tiêu.
+  \item Viết $\rho^m = \rho^{j}\, \rho^{m-j}$ rồi ghép với tử: $\dfrac{\pi_{10}^{\,j}\, \pi_{01}^{\,m-j}}{\rho^{j}\, \rho^{m-j}} = \Big(\dfrac{\pi_{10}}{\rho}\Big)^{j} \Big(\dfrac{\pi_{01}}{\rho}\Big)^{m-j}$.
+\end{itemize}
+Vậy
+\[
+  \Pr(n_{10} = j \mid M = m) = \binom{m}{j} \Big(\frac{\pi_{10}}{\rho}\Big)^{j} \Big(\frac{\pi_{01}}{\rho}\Big)^{m-j} .
+\]
+
+\buoc{6}{Nhận ra phân phối nhị thức}
+Đặt $\theta = \pi_{10}/\rho$. Vì $\pi_{10} + \pi_{01} = \rho$, ta có $\pi_{01}/\rho = 1 - \theta$. Biểu thức ở Bước 5 là $\binom{m}{j}\theta^j(1-\theta)^{m-j}$, hàm khối xác suất của $\mathrm{Bin}(m, \theta)$. Vậy
+\[
+  n_{10} \mid (n_{10} + n_{01} = m) \;\sim\; \mathrm{Bin}\Big(m, \frac{\pi_{10}}{\pi_{10} + \pi_{01}}\Big) .
+\]
+
+\buoc{7}{Áp dụng $H_0$}
+Dưới $H_0$, $\pi_{10} = \pi_{01} = \rho/2$ (Bước 1), nên $\theta = \frac{\rho/2}{\rho} = \frac12$ và
+\[
+  n_{10} \mid (n_{10} + n_{01}) \;\sim\; \mathrm{Bin}\big(n_{10} + n_{01}, \tfrac12\big). \qquad \blacksquare
+\]
+
+\paragraph{Thống kê kiểm định.} Từ kết quả trên, kiểm định McNemar chính xác dùng giá trị $p$ hai phía
+\[
+  p\text{-value} = \min\Big\{1,\; 2 \Pr\big(\mathrm{Bin}(m, \tfrac12) \le \min\{n_{10}, n_{01}\}\big)\Big\}, \qquad m = n_{10} + n_{01}.
+\]
+Khi $m$ lớn, $\mathrm{Bin}(m, \frac12)$ xấp xỉ phân phối chuẩn với kỳ vọng $m/2$ và phương sai $m/4$, nên
+\[
+  z = \frac{n_{10} - m/2}{\sqrt{m/4}} = \frac{n_{10} - n_{01}}{\sqrt{n_{10} + n_{01}}} ,
+\]
+tương đương với $\chi^2 = z^2 = (n_{10} - n_{01})^2/(n_{10} + n_{01})$ có một bậc tự do. (Bước biến đổi cuối dùng $2n_{10} - m = n_{10} - n_{01}$.)
+
+\subsubsection*{Phần 2: Vì sao kiểm định cặp mạnh hơn}
+
+\buoc{1}{Hiệu độ chính xác là trung bình của các hiệu từng câu}
+Đặt $D_i = c_{1i} - c_{2i}$. Ta có $D_i = 1$ ở loại 10, $D_i = -1$ ở loại 01 và $D_i = 0$ ở hai loại còn lại. Hiệu độ chính xác là
+\[
+  \hat p_1 - \hat p_2 = \frac{1}{n}\sum_{i=1}^{n} c_{1i} - \frac{1}{n}\sum_{i=1}^{n} c_{2i} = \frac{1}{n}\sum_{i=1}^{n} D_i .
+\]
+
+\buoc{2}{Phương sai đúng, khi tính theo cặp}
+$\mathbb E[D_i] = 1 \cdot \pi_{10} + (-1) \cdot \pi_{01} = \pi_{10} - \pi_{01}$ và $\mathbb E[D_i^2] = 1 \cdot \pi_{10} + 1 \cdot \pi_{01} = \rho$. Vì các câu độc lập:
+\[
+  \operatorname{Var}_{\text{cặp}} := \operatorname{Var}(\hat p_1 - \hat p_2) = \frac{1}{n}\operatorname{Var}(D_i) = \frac{1}{n}\Big[\pi_{10} + \pi_{01} - (\pi_{10} - \pi_{01})^2\Big] .
+\]
+
+\buoc{3}{Phương sai mà kiểm định hai tỉ lệ độc lập sử dụng}
+Kiểm định này coi $\hat p_1$ và $\hat p_2$ như hai tỉ lệ tính trên hai mẫu độc lập, nên dùng
+\[
+  \operatorname{Var}_{\text{độc lập}} := \frac{1}{n}\Big[p_1(1-p_1) + p_2(1-p_2)\Big] .
+\]
+Phương sai đúng của hiệu thì có thêm hiệp phương sai: $\operatorname{Var}(\hat p_1 - \hat p_2) = \operatorname{Var}(\hat p_1) + \operatorname{Var}(\hat p_2) - 2\operatorname{Cov}(\hat p_1, \hat p_2)$, với $\operatorname{Cov}(\hat p_1, \hat p_2) = \frac1n \operatorname{Cov}(c_{1i}, c_{2i})$ và
+\[
+  \operatorname{Cov}(c_{1i}, c_{2i}) = \mathbb E[c_{1i}c_{2i}] - \mathbb E[c_{1i}]\,\mathbb E[c_{2i}] = \pi_{11} - p_1 p_2 .
+\]
+
+\buoc{4}{So sánh hai phương sai bằng đại số}
+Khai triển:
+\begin{align*}
+  p_1(1-p_1) + p_2(1-p_2) - 2(\pi_{11} - p_1 p_2)
+  &= p_1 + p_2 - p_1^2 - p_2^2 - 2\pi_{11} + 2p_1p_2 \\
+  &= (p_1 - \pi_{11}) + (p_2 - \pi_{11}) - (p_1^2 - 2p_1p_2 + p_2^2) \\
+  &= \pi_{10} + \pi_{01} - (p_1 - p_2)^2 \\
+  &= \pi_{10} + \pi_{01} - (\pi_{10} - \pi_{01})^2 ,
+\end{align*}
+trong đó dòng thứ ba dùng $p_1 - \pi_{11} = \pi_{10}$ và $p_2 - \pi_{11} = \pi_{01}$, dòng cuối dùng Bước 1 của Phần 1. Chia cho $n$:
+\[
+  \operatorname{Var}_{\text{cặp}} = \operatorname{Var}_{\text{độc lập}} - \frac{2}{n}\operatorname{Cov}(c_{1i}, c_{2i}) .
+\]
+
+\buoc{5}{Kết luận về lực kiểm định}
+Hai mô hình thường cùng đúng ở câu dễ và cùng sai ở câu khó, nên $\operatorname{Cov}(c_{1i}, c_{2i}) > 0$ và $\operatorname{Var}_{\text{cặp}} < \operatorname{Var}_{\text{độc lập}}$. Thống kê kiểm định có dạng $z = (\hat p_1 - \hat p_2)/\sqrt{\operatorname{Var}}$. Với cùng một hiệu độ chính xác, phương sai nhỏ hơn cho $|z|$ lớn hơn và giá trị $p$ nhỏ hơn. Nói cách khác, kiểm định cặp phát hiện được những khác biệt nhỏ hơn với cùng số câu hỏi: nó có lực (power) lớn hơn.
+
+Về trực giác, ghép cặp theo câu hỏi loại bỏ phần biến thiên do độ khó khác nhau giữa các câu. Phần biến thiên này không liên quan đến sự khác biệt giữa hai mô hình. Ngoài ra, hai tỉ lệ được tính trên cùng một bộ câu hỏi nên không độc lập. Kiểm định hai tỉ lệ độc lập vì thế không chỉ yếu hơn mà còn dùng sai giả thiết.
+
+\begin{nhanxet}
+\emph{Ví dụ trên MMLU} ($n = 13\,826$), Qwen2.5-1.5B so với 3B: độ chính xác $0{,}6075$ và $0{,}6614$; $n_{10} = 814$, $n_{01} = 1559$.
+\begin{itemize}
+  \item Kiểm định cặp: $z = (814 - 1559)/\sqrt{814 + 1559} = -745/\sqrt{2373} \approx -15{,}3$.
+  \item Kiểm định hai tỉ lệ độc lập: $z \approx -9{,}3$.
+  \item Hiệp phương sai ước lượng: $\hat\pi_{11} - \hat p_1 \hat p_2 \approx 0{,}549 - 0{,}402 = 0{,}147 > 0$, đúng như Bước 5.
+\end{itemize}
+\end{nhanxet}

@@ -12,3 +12,12 @@ wheels/
 # datasets
 data/*
 .~lock.*
+
+# LaTeX build files
+report/*.aux
+report/*.log
+report/*.out
+report/*.toc
+report/*.synctex.gz
+report/*.fls
+report/*.fdb_latexmk
