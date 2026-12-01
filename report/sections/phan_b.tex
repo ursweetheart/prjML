@@ -419,14 +419,45 @@ Ví dụ ở 8 bit ($q_{\max} = 127$): nếu mọi kênh nằm trong $[-1, 1]$ t
 với $b$ byte cho mỗi phần tử và $n_{\mathrm{kv}}$ đầu key--value; so sánh multi-head attention chuẩn với grouped-query attention (GQA).
 \end{quote}
 
-\paragraph{Ký hiệu.} Transformer chỉ có decoder, gồm $n_{\mathrm{layer}}$ lớp, có mặt nạ nhân quả (causal mask). Các token đầu vào là $x_1, x_2, \dots$ Ở lớp $\ell$, vị trí $t$ có trạng thái ẩn $h^{(\ell)}_t \in \mathbb R^{d_{\mathrm{model}}}$, được chiếu thành:
+\paragraph{Kiến trúc và ký hiệu.} Ta xét Transformer chỉ có decoder, có mặt nạ nhân quả (causal mask), như Hình~\ref{fig:b5}. Đây là tháp decoder của Transformer gốc, bỏ khối cross-attention. Các token đầu vào là $x_1, x_2, \dots$ Ở lớp $\ell$, vị trí $t$ có trạng thái ẩn $h^{(\ell)}_t \in \mathbb R^{d_{\mathrm{model}}}$. Sau LayerNorm, ba lớp Linear chiếu \emph{toàn bộ} vector này thành:
 \begin{itemize}
   \item $n_{\mathrm{head}}$ vector truy vấn (query) $u^{(\ell, i)}_t = W_Q^{(\ell, i)} h^{(\ell)}_t$, với $i = 1, \dots, n_{\mathrm{head}}$;
   \item $n_{\mathrm{kv}}$ cặp khóa và giá trị (key, value) $k^{(\ell, h)}_t = W_K^{(\ell, h)} h^{(\ell)}_t$ và $v^{(\ell, h)}_t = W_V^{(\ell, h)} h^{(\ell)}_t$, với $h = 1, \dots, n_{\mathrm{kv}}$.
 \end{itemize}
-Mỗi vector có $d_{\mathrm{head}}$ chiều. Đầu truy vấn $i$ dùng cặp khóa--giá trị $h(i)$ của nhóm chứa nó. Với MHA, $h(i) = i$.
+Mỗi vector có $d_{\mathrm{head}}$ số. Ta gọi $n_{\mathrm{kv}}$ là \emph{số bộ khóa--giá trị} (số đầu key--value) của mỗi lớp. Đầu truy vấn $i$ dùng bộ khóa--giá trị $h(i)$ của nhóm chứa nó. Với MHA mỗi đầu có bộ riêng, $h(i) = i$.
 
-\paragraph{Ý tưởng.} Ta chỉ ra rằng khóa và giá trị của các vị trí cũ không bao giờ thay đổi và phải được dùng lại ở mỗi bước sinh token. Vì vậy chúng được lưu lại, và chỉ cần đếm số phần tử phải lưu.
+\begin{figure}[ht]
+\centering\small
+token $x_1, \dots, x_t$\\[1pt]
+$\downarrow$\\[1pt]
+\fbox{Embedding $+$ mã hóa vị trí}\\[1pt]
+$\downarrow$\\[2pt]
+\fbox{\begin{minipage}{0.88\linewidth}\centering
+\textbf{Lớp $\ell$}, lặp lại $n_{\mathrm{layer}}$ lần ($\ell = 1, \dots, n_{\mathrm{layer}}$); mỗi lớp có $W_Q, W_K, W_V$ riêng\\[5pt]
+\fbox{LayerNorm}\\[1pt]
+$\downarrow$ \ \ $h^{(\ell)}_t$ ($d_{\mathrm{model}}$ số)\\[2pt]
+\begin{tabular}{ccc}
+\fbox{Linear $W_Q$} & \fbox{Linear $W_K$} & \fbox{Linear $W_V$}\\
+$\downarrow$ & $\downarrow$ & $\downarrow$\\
+$n_{\mathrm{head}}$ vector $u$ & $n_{\mathrm{kv}}$ vector $k$ & $n_{\mathrm{kv}}$ vector $v$\\
+\multicolumn{3}{c}{(mỗi vector $d_{\mathrm{head}}$ số, mỗi số $b$ byte)}\\[2pt]
+không lưu & \multicolumn{2}{c}{$\underbrace{\hspace{11em}}_{\textbf{lưu vào KV cache của lớp } \ell}$}
+\end{tabular}\\[6pt]
+\fbox{Attention có mặt nạ nhân quả $\to$ Concat $\to$ Linear} $+$ cộng tắt\\[1pt]
+$\downarrow$\\[1pt]
+\fbox{LayerNorm $\to$ MLP} $+$ cộng tắt\\[1pt]
+$\downarrow$ \ \ $h^{(\ell+1)}_t$ sang lớp tiếp theo
+\end{minipage}}\\[2pt]
+$\downarrow$\\[1pt]
+\fbox{LayerNorm $\to$ Linear $\to$ softmax} $\to$ xác suất token tiếp theo
+\caption{Transformer chỉ có decoder dùng trong B.5. Vector đi qua các lớp là $h^{(\ell)}$; khóa $k$ và giá trị $v$ của mỗi lớp được tính mới từ $h^{(\ell)}$ và cất vào cache riêng của lớp đó.}
+\label{fig:b5}
+\end{figure}
+
+\paragraph{Ý tưởng.} Trước hết ta chỉ ra rằng khóa và giá trị của các vị trí cũ không bao giờ thay đổi và phải được dùng lại ở mỗi bước sinh token, còn truy vấn thì không. Sau đó ta đếm dung lượng phải lưu \emph{từ nhỏ đến lớn}: một số, một vector, một cặp $k, v$, một token, một lớp, rồi toàn bộ mô hình.
+
+\bigskip
+\noindent\textbf{Phần 1. Vì sao phải lưu $k, v$ và không lưu $u$.}
 
 \buoc{1}{Attention tại vị trí $t$ cần gì}
 Với mặt nạ nhân quả, đầu ra của đầu truy vấn $i$ tại vị trí $t$ là
@@ -453,29 +484,54 @@ Quy nạp theo $\ell$.
 Vậy $h^{(\ell+1)}_s$ chỉ phụ thuộc vào $x_1, \dots, x_s$.
 \end{proof}
 
-\buoc{3}{Vì sao lưu được và phải lưu những gì}
-Theo Bổ đề~\ref{bd:b5}, khi sinh thêm token $x_{t+1}, x_{t+2}, \dots$, khóa và giá trị của các vị trí $s \le t$ không thay đổi. Chúng được tính một lần rồi lưu lại; đó là KV cache. Theo Bước 1, truy vấn của vị trí cũ không bao giờ được dùng lại, nên không cần lưu. Khi ngữ cảnh dài $n_{\mathrm{ctx}}$, cache phải chứa khóa và giá trị của cả $n_{\mathrm{ctx}}$ vị trí, ở mọi lớp và mọi đầu key--value.
+\buoc{3}{Kết luận: cache chứa những gì}
+Theo Bổ đề~\ref{bd:b5}, khi sinh thêm token $x_{t+1}, x_{t+2}, \dots$, khóa và giá trị của các vị trí $s \le t$ không thay đổi, nên chúng được tính một lần rồi lưu lại; đó là KV cache. Theo Bước 1, truy vấn của vị trí cũ không bao giờ được dùng lại, nên không cần lưu. Vậy với ngữ cảnh dài $n_{\mathrm{ctx}}$, cache chứa đúng: các vector $k$ và $v$, của mọi bộ khóa--giá trị, của cả $n_{\mathrm{ctx}}$ vị trí, ở mọi lớp.
 
-\buoc{4}{Đếm số phần tử}
-\begin{center}
-\begin{tabular}{ll}
-\toprule
-Mức & Số phần tử cần lưu \\
-\midrule
-Một lớp, một vị trí, một đầu kv & $d_{\mathrm{head}}$ (khóa) $+\ d_{\mathrm{head}}$ (giá trị) $= 2\,d_{\mathrm{head}}$ \\
-Một lớp, một vị trí, mọi đầu kv & $2\, n_{\mathrm{kv}}\, d_{\mathrm{head}}$ \\
-Một lớp, mọi vị trí & $2\, n_{\mathrm{ctx}}\, n_{\mathrm{kv}}\, d_{\mathrm{head}}$ \\
-Mọi lớp & $2\, n_{\mathrm{layer}}\, n_{\mathrm{ctx}}\, n_{\mathrm{kv}}\, d_{\mathrm{head}}$ \\
-\bottomrule
-\end{tabular}
-\end{center}
+\bigskip
+\noindent\textbf{Phần 2. Đếm dung lượng, từ nhỏ đến lớn.}
 
-\buoc{5}{Đổi sang byte}
-Mỗi phần tử chiếm $b$ byte (ví dụ $b = 2$ ở FP16), nên KV cache chiếm
+\buoc{4}{Một số}
+Mỗi số thực chiếm $b$ byte: $b = 4$ ở FP32, $b = 2$ ở FP16 hoặc BF16, $b = 1$ ở INT8.
+
+\buoc{5}{Một vector của một đầu}
+Mỗi vector $k^{(\ell,h)}_s$ (hoặc $v^{(\ell,h)}_s$) có $d_{\mathrm{head}}$ số, nên chiếm $d_{\mathrm{head}}\, b$ byte.
+
+\buoc{6}{Chỉ lưu $k$ và $v$: nhân $2$}
+Theo Bước 3, mỗi bộ khóa--giá trị của một token cần lưu hai vector cùng kích thước là $k$ và $v$, còn $u$ thì không lưu. Vậy một bộ của một token chiếm
+\[
+  2\, d_{\mathrm{head}}\, b \text{ byte}.
+\]
+Đây là thừa số $2$ \emph{duy nhất} trong công thức: các bước sau nhân tiếp vào cặp $(k, v)$ này, không nhân thêm $2$ lần nào nữa.
+
+\buoc{7}{Mọi bộ khóa--giá trị: nhân $n_{\mathrm{kv}}$}
+Ở mỗi lớp, mỗi token có $n_{\mathrm{kv}}$ bộ khóa--giá trị, nên một token trong một lớp chiếm $2\, n_{\mathrm{kv}}\, d_{\mathrm{head}}\, b$ byte.
+
+\buoc{8}{Mọi token: nhân $n_{\mathrm{ctx}}$}
+Theo Bước 3, cache giữ khóa và giá trị của cả $n_{\mathrm{ctx}}$ vị trí, vì mỗi token mới cần đọc lại tất cả. Một lớp chiếm $2\, n_{\mathrm{ctx}}\, n_{\mathrm{kv}}\, d_{\mathrm{head}}\, b$ byte.
+
+\buoc{9}{Mọi lớp: nhân $n_{\mathrm{layer}}$}
+Mỗi lớp có $W_K, W_V$ riêng và nhận đầu vào $h^{(\ell)}$ riêng, nên có khóa và giá trị riêng, cất trong cache riêng (Hình~\ref{fig:b5}). Nhân với $n_{\mathrm{layer}}$ lớp, KV cache chiếm
 \[
   2\, n_{\mathrm{layer}}\, n_{\mathrm{ctx}}\, n_{\mathrm{kv}}\, d_{\mathrm{head}}\, b \text{ byte}. \qquad \blacksquare
 \]
 Với một batch gồm $B$ chuỗi, kết quả nhân thêm $B$.
+
+\begin{center}
+\small
+\begin{tabular}{llr}
+\toprule
+Mức & Dung lượng (byte) & Qwen2.5-0.5B, FP16 \\
+\midrule
+Một số & $b$ & 2 B \\
+Một vector $k$ của một đầu & $d_{\mathrm{head}}\, b$ & 128 B \\
+Cặp $k, v$ của một đầu & $2\, d_{\mathrm{head}}\, b$ & 256 B \\
+Một token, một lớp & $2\, n_{\mathrm{kv}}\, d_{\mathrm{head}}\, b$ & 512 B \\
+Một lớp, $n_{\mathrm{ctx}} = 4096$ token & $2\, n_{\mathrm{ctx}}\, n_{\mathrm{kv}}\, d_{\mathrm{head}}\, b$ & 2 MiB \\
+Toàn mô hình, 24 lớp & $2\, n_{\mathrm{layer}}\, n_{\mathrm{ctx}}\, n_{\mathrm{kv}}\, d_{\mathrm{head}}\, b$ & 48 MiB \\
+\bottomrule
+\end{tabular}
+\end{center}
+Thứ tự nhân không ảnh hưởng kết quả; đề bài viết thừa số $2$ lên đầu chỉ theo thói quen. Đếm số phần tử trước rồi nhân $b$ ở cuối cũng cho cùng kết quả, vì số byte luôn bằng số phần tử nhân $b$.
 
 \paragraph{So sánh MHA và GQA.}
 \begin{enumerate}
