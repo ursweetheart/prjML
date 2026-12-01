@@ -1,0 +1,22 @@
+draft Qwen/Qwen2.5-0.5B, target Qwen/Qwen2.5-1.5B, fp32, device Tesla T4
+prompt 'Câu hỏi: Thủ đô của Việt Nam là thành phố nào?\nĐáp án:' (18 tokens), N 200000
+
+== A.4 one step through speculative.speculative_decode (n_new 1, gamma 1)
+  200000 runs in 8.0 min; 3178 distinct draft tokens, each one real target forward
+  bins with expected count >= 5: 309 (the rest pooled)
+  output vs exact target distribution: chi2 286.4, p-value 0.817
+  control, draft alone vs target:     chi2 194846.7, p-value 0.00e+00
+  acceptance rate 0.8263 vs 1 - TV(p, q) 0.8275   (accepted 165250, rejected 34750)
+  max |prefix row with next token - prefix row alone| = 0.00e+00
+  top-5 target tokens (token, p, empirical):
+    ' Thủ'       0.6084 0.6089
+    ' Thành'     0.1312 0.1314
+    ' Hà'        0.1019 0.1010
+    ' thủ'       0.0161 0.0164
+    ' T'         0.0105 0.0105
+
+== A.4 full loop: 5 prompts, gamma 4, 40 new tokens each (13 s)
+  target calls 65, drafted 260, accepted 138, rejected 41
+  acceptance rate a = accepted / (accepted + rejected) = 0.771
+  new tokens per target call 3.08; B.3 formula (1 - a^(gamma+1)) / (1 - a) = 3.18
+  first prompt's output: 'Thủ đô của Việt Nam là đâu? Là kinh tế cổ điển hay hiện đại?\nThủ đô Việt Nam là đồng bộ với Kinh tế phẩm Đầy Đủ (SDS), hình chiều Vuyền đảo (version'

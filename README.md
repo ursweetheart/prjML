@@ -1,6 +1,18 @@
 # Topic 12: guaranteed evaluation, quantization and efficient inference on Vietnamese exams
 
-Machine Learning big assignment, class QT02, Group 4. See `machine_learning_project_proposal_topic_12.md` and `project_plan_one_week.md`.
+Machine Learning big assignment, class QT02, Group 4. See `docs/planning/machine_learning_project_proposal_topic_12.md` and `docs/planning/project_plan_one_week.md`.
+
+## Project layout
+
+| Path | What is there |
+|---|---|
+| `src/machinelearningproject/` | All code: dataset converters, scorer (A.1), conformal (A.2), quantizer (A.3), speculative decoding (A.4), tiny Transformer |
+| `notebooks/` | Colab notebooks; each embeds a snapshot of `src/` and reads/writes `My Drive/prjML/` |
+| `results/` | Recorded outputs of every run (tables in `.md`, raw reports in `.txt`, per-layer CSVs) |
+| `docs/` | Datasheets (`datasheet_*.md`); `assignment/` the task statement; `planning/` proposal, plans, requirement matrix; `notes/` study notes |
+| `openspec/` | Specs (`specs/`) and changes (`changes/`, finished ones in `changes/archive/`) |
+| `data/` | Raw and processed data, git-ignored; rebuilt by the commands below |
+| `report/` | LaTeX report (to be written) |
 
 ## Data
 
