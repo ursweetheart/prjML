@@ -1,0 +1,114 @@
+% Báo cáo đầy đủ, Đề tài 12. Biên dịch: pdflatex main.tex (hai lần, để có mục lục và tham chiếu).
+\documentclass[11pt,a4paper]{article}
+\usepackage[T5]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[vietnamese]{babel}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{xcolor}
+\usepackage[hidelinks]{hyperref}
+
+\newtheorem{dinhly}{Định lý}[section]
+\newtheorem{bode}[dinhly]{Bổ đề}
+\theoremstyle{remark}
+\newtheorem*{nhanxet}{Nhận xét}
+\renewcommand{\thesection}{\Alph{section}}   % Phần A, B, C, D của đề
+\setcounter{secnumdepth}{1}                    % mục con đã tự ghi A.1, D.3, ...
+\setcounter{tocdepth}{2}
+
+\title{Đánh giá có bảo đảm thống kê, lượng tử hóa và suy luận hiệu quả\\cho mô hình ngôn ngữ trên đề thi trắc nghiệm tiếng Việt\\[4pt]\large Bài tập lớn Học máy -- Đề tài 12}
+\author{Nhóm 4 -- Lớp QT02}
+\date{Tháng 12 năm 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Chúng tôi xây dựng một bộ công cụ đánh giá mô hình ngôn ngữ trên đề thi trắc nghiệm, có bảo đảm thống kê, và áp dụng nó cho đề thi tốt nghiệp THPT của Việt Nam. Bộ công cụ gồm bốn thành phần:
+\begin{itemize}
+  \item chấm theo log-xác suất của chữ cái đáp án, có hoán vị phương án để đo thiên vị vị trí;
+  \item dự đoán phù hợp (split conformal prediction, cùng biến thể APS) để trả về tập đáp án có độ phủ bảo đảm;
+  \item lượng tử hóa trọng số theo nhóm ở 8 và 4 bit;
+  \item giải mã suy đoán với mô hình nháp nhỏ.
+\end{itemize}
+Phần lý thuyết chứng minh sáu kết quả nền tảng: độ phủ của conformal, tính bảo toàn phân phối của giải mã suy đoán, số token kỳ vọng mỗi lượt, sai số lượng tử, dung lượng KV cache và kiểm định McNemar. Trên 15.827 câu VNHSGE, ba mô hình Qwen2.5 (0.5B, 1.5B, 3B) đạt độ chính xác $0{,}41$, $0{,}51$ và $0{,}59$, khác nhau có ý nghĩa theo McNemar. Tập dự đoán ở $\alpha = 0{,}1$ đạt độ phủ trung bình $0{,}898$--$0{,}901$ qua năm lần chia dữ liệu, với $3{,}1$, $2{,}6$ và $2{,}3$ phương án. Độ phủ không được bảo đảm theo từng môn: Lịch sử chỉ đạt $0{,}82$--$0{,}84$. Luật ``chỉ trả lời khi tập có một phương án'' nâng độ chính xác lên $0{,}80$--$0{,}89$ trên các câu được trả lời, nhưng không tốt hơn việc chọn theo độ tin cậy. Ba phép kiểm nhiễm (câu sau ngày cắt, hoán vị phương án, diễn đạt lại) không thấy dấu hiệu học thuộc. INT8 giữ nguyên độ chính xác với gần nửa bộ nhớ; NF4 mất $2$--$3$ điểm phần trăm. Giải mã suy đoán chỉ nhanh hơn tối đa $6\%$ trên T4, đúng như công thức của C.3 dự đoán khi mô hình nháp tốn $0{,}66$ lần chi phí của mô hình đích.
+\end{abstract}
+
+\tableofcontents
+\newpage
+
+%==================================================================================================
+\section*{Mở đầu}
+\addcontentsline{toc}{section}{Mở đầu}
+
+\paragraph{Bài toán.} Mô hình ngôn ngữ ngày càng được dùng để trả lời câu hỏi thi, nhưng một con số độ chính xác chưa đủ để tin vào nó. Còn ba câu hỏi:
+\begin{enumerate}
+  \item Mỗi câu trả lời đáng tin đến mức nào? Có bảo đảm định lượng nào không?
+  \item Độ chính xác đo được là hiểu biết thật hay là học thuộc đề có sẵn trên mạng?
+  \item Khi phải chạy trên phần cứng hạn chế, lượng tử hóa và giải mã suy đoán làm mất gì và được gì?
+\end{enumerate}
+Đề tài 12 trả lời ba câu hỏi đó trên đề thi trắc nghiệm tiếng Việt.
+
+\paragraph{Đóng góp.}
+\begin{itemize}
+  \item \textbf{Phần A:} bốn mô-đun có kiểm thử: chấm trắc nghiệm (khớp \texttt{lm-eval} trên 100 câu), conformal và APS, lượng tử theo nhóm, giải mã suy đoán (kiểm $\chi^2$ trên cặp Qwen thật). Xem mục~\ref{sec:phan-a}.
+  \item \textbf{Phần B:} sáu chứng minh, mỗi chứng minh kèm đối chiếu với số liệu thực nghiệm của dự án. Xem mục~\ref{sec:phan-b}.
+  \item \textbf{Phần C:} bốn bài tập tính tay, mỗi bài dùng lại một kết quả của Phần B. Xem mục~\ref{sec:phan-c}.
+  \item \textbf{Phần D:} bộ dữ liệu 15.827 câu đã chuẩn hóa, kiểm soát nhiễm, đánh giá ba mô hình có khoảng tin cậy, McNemar và conformal theo môn, so sánh các mức lượng tử và tốc độ suy đoán, phân tích bất định và luật từ chối. Xem mục~\ref{sec:phan-d}.
+\end{itemize}
+
+\paragraph{Kho mã.} Mã nguồn, notebook, kết quả thô và tài liệu nằm trong kho Git của nhóm. Mỗi con số trong báo cáo truy được về một tệp trong thư mục \texttt{results/}. Cách tái lập ở Phụ lục 4.
+
+\input{sections/phan_a}
+\input{sections/phan_b}
+\input{sections/phan_c}
+\input{sections/phan_d}
+
+%==================================================================================================
+\section*{Kết luận và hạn chế}
+\addcontentsline{toc}{section}{Kết luận và hạn chế}
+
+\paragraph{Kết luận.}
+\begin{itemize}
+  \item Bảo đảm của conformal prediction đúng như lý thuyết B.1 ở mức biên: trung bình năm lần chia nằm trong một sai số chuẩn của $1-\alpha$, cho cả ba mô hình và cả hai mức $\alpha$. Mô hình tốt hơn cho tập nhỏ hơn với cùng bảo đảm.
+  \item Cách chấm bằng log-xác suất bị thiên vị vị trí rất mạnh ở mô hình nhỏ. Lấy trung bình qua bốn hoán vị là cách khử rẻ và hiệu quả.
+  \item So sánh theo cặp bằng McNemar phân biệt rõ ba kích cỡ mô hình.
+  \item Lượng tử theo nhóm cho sai số khớp công thức $\Delta^2/12$ của B.4.
+  \item Giải mã suy đoán giữ nguyên phân phối, như B.2 chứng minh và kiểm định $\chi^2$ xác nhận.
+  \item Không phép kiểm nhiễm nào thấy mô hình học thuộc đề: độ chính xác sau ngày cắt không giảm, thứ tự phương án gốc gần như không có lợi thế, diễn đạt lại chỉ làm giảm 1--4 điểm phần trăm và không có ý nghĩa thống kê.
+  \item Lượng tử 8 bit không mất độ chính xác; 4 bit mất 2--4 điểm phần trăm, NF4 ít hơn INT4 cách đều. Trên T4 ở lô cỡ 1, lượng tử giảm bộ nhớ nhưng làm chậm đi.
+  \item Công thức B.3 và C.3 dự đoán đúng tốc độ của giải mã suy đoán đến $0{,}01$ lần. Tăng tốc chỉ đạt $1{,}06$ lần vì mô hình nháp quá đắt so với mô hình đích.
+\end{itemize}
+
+\paragraph{Hạn chế.}
+\begin{enumerate}
+  \item \emph{Một họ mô hình.} Cả ba mô hình đều là Qwen2.5, nên kết quả nói về kích cỡ, không nói về kiến trúc khác nhau. Llama-3.2 và Gemma-2 cần duyệt giấy phép thủ công nên chưa dùng.
+  \item \emph{Bảo đảm biên.} Độ phủ không được bảo đảm cho từng môn. Hiệu chỉnh theo môn (Mondrian conformal) là bước tiếp theo.
+  \item \emph{Dữ liệu.} 81\% số câu là đề luyện không rõ năm. Câu có hình đã bị loại, nên kết quả không đại diện cho các môn nhiều hình như Địa lý (Atlat) và Vật lý.
+  \item \emph{Nhiễm dữ liệu.} Không có bộ đề tiếng Việt nào ra đời sau ngày cắt dữ liệu của mô hình, nên phép so trước và sau ngày cắt dùng bộ tiếng Anh dạng dự báo. Đây chỉ là cận trên của tác động nhiễm.
+  \item \emph{Độ khó.} Độ khó được đo theo chính ba mô hình, không phải mức độ chính thức của đề thi.
+\end{enumerate}
+
+\begin{thebibliography}{99}
+\bibitem{vnhsge} X.-Q. Dao và cộng sự. \emph{VNHSGE: VietNamese High School Graduation Examination Dataset for Large Language Models}. arXiv:2305.12199, 2023.
+\bibitem{mmlu} D. Hendrycks và cộng sự. \emph{Measuring Massive Multitask Language Understanding}. ICLR, 2021.
+\bibitem{dailyoracle} H. Dai, R. Teehan, M. Ren. \emph{Are LLMs Prescient? A Continuous Evaluation using Daily News as the Oracle}. ICML, 2025.
+\bibitem{qwen25} Qwen Team. \emph{Qwen2.5 Technical Report}. arXiv:2412.15115, 2024.
+\bibitem{vovk} V. Vovk, A. Gammerman, G. Shafer. \emph{Algorithmic Learning in a Random World}. Springer, 2005.
+\bibitem{angelopoulos} A. N. Angelopoulos, S. Bates. \emph{A Gentle Introduction to Conformal Prediction and Distribution-Free Uncertainty Quantification}. arXiv:2107.07511, 2021.
+\bibitem{aps} Y. Romano, M. Sesia, E. Candès. \emph{Classification with Valid and Adaptive Coverage}. NeurIPS, 2020.
+\bibitem{leviathan} Y. Leviathan, M. Kalman, Y. Matias. \emph{Fast Inference from Transformers via Speculative Decoding}. ICML, 2023.
+\bibitem{chen} C. Chen và cộng sự. \emph{Accelerating Large Language Model Decoding with Speculative Sampling}. arXiv:2302.01318, 2023.
+\bibitem{llmint8} T. Dettmers và cộng sự. \emph{LLM.int8(): 8-bit Matrix Multiplication for Transformers at Scale}. NeurIPS, 2022.
+\bibitem{qlora} T. Dettmers và cộng sự. \emph{QLoRA: Efficient Finetuning of Quantized LLMs}. NeurIPS, 2023.
+\bibitem{gqa} J. Ainslie và cộng sự. \emph{GQA: Training Generalized Multi-Query Transformer Models from Multi-Head Checkpoints}. EMNLP, 2023.
+\bibitem{mcnemar} Q. McNemar. \emph{Note on the sampling error of the difference between correlated proportions or percentages}. Psychometrika 12(2), 1947.
+\bibitem{guo} C. Guo, G. Pleiss, Y. Sun, K. Q. Weinberger. \emph{On Calibration of Modern Neural Networks}. ICML, 2017.
+\bibitem{datasheets} T. Gebru và cộng sự. \emph{Datasheets for Datasets}. Communications of the ACM 64(12), 2021.
+\bibitem{modelcards} M. Mitchell và cộng sự. \emph{Model Cards for Model Reporting}. FAT*, 2019.
+\bibitem{lmeval} L. Gao và cộng sự. \emph{A framework for few-shot language model evaluation} (lm-evaluation-harness). Zenodo, 2023.
+\end{thebibliography}
+
+\input{sections/phu_luc}
+\end{document}

@@ -1,0 +1,274 @@
+% !TeX root = ../main.tex
+% Phần D: ứng dụng trên đề thi trắc nghiệm tiếng Việt. Cần: amsmath, booktabs.
+
+\section{Ứng dụng: đánh giá và triển khai mô hình ngôn ngữ trên đề thi trắc nghiệm tiếng Việt}
+\label{sec:phan-d}
+
+\paragraph{Mô hình.} Ba mô hình mã nguồn mở cùng họ Qwen2.5 \cite{qwen25}: 0.5B, 1.5B và 3B (bản base, FP16, zero-shot, thông số ở Phụ lục 2). Mọi con số dưới đây chạy trên GPU T4 của Colab (D.2 và D.4: của Kaggle), bằng mã của Phần A. Xác suất của một câu là trung bình xác suất qua bốn phép dịch vòng phương án (mục A.1), trừ khi ghi khác.
+
+%--------------------------------------------------------------------------------------------------
+\subsection{D.1. Thu thập và chuẩn hóa dữ liệu}
+\label{sec:d1}
+
+\paragraph{Nguồn.} Bộ VNHSGE \cite{vnhsge} chứa đề thi tốt nghiệp THPT quốc gia: đề chính thức, đề minh họa của Bộ và đề luyện. Ta dùng các tệp JSON ở commit \texttt{04c845d}, cố định để tái lập. Không thu thập đề từ trang web khác, nên không có vấn đề robots.txt hay tốc độ truy cập. Hai bộ tiếng Anh dùng cho đối chiếu: MMLU \cite{mmlu} (13.826 câu) và Daily Oracle \cite{dailyoracle} (18.555 câu có ngày, dùng ở D.2).
+
+\paragraph{Chuẩn hóa} (\texttt{convert\_vnhsge.py}). Mỗi bản ghi có các trường: \texttt{id}, \texttt{subject}, \texttt{year}, \texttt{exam}, \texttt{exam\_type}, \texttt{question}, bốn phương án, \texttt{answer}, \texttt{source\_url} và \texttt{split}. Văn bản được chuẩn hóa Unicode NFC và bỏ số thứ tự câu ở đầu. Câu hỏi gốc ghi lẫn thân câu và phương án, nên hàm \texttt{parse\_options} tách chúng ra; self-test của hàm có 20 ca khó lấy từ dữ liệu thật. Các câu bị loại (bảng~\ref{tab:d1-drop}) được ghi kèm lý do vào \texttt{vnhsge\_dropped.jsonl}.
+
+\begin{table}[h]\centering\small
+\caption{Các câu bị loại khi chuẩn hóa VNHSGE.}\label{tab:d1-drop}
+\begin{tabular}{lrl}\toprule
+Lý do & Số câu & Giải thích \\\midrule
+Có hình & 888 & Mô hình chỉ đọc văn bản, không thấy hình \\
+Trùng lặp & 227 & Giữ bản đầu theo thứ tự: chính thức, minh họa, luyện \\
+Không tách được phương án & 69 & Không có chuỗi A., B., C., D. hợp lệ \\
+Môn Văn & 30 & Tự luận, không phải trắc nghiệm \\
+Đáp án ngoài A--D & 13 & Lỗi nguồn \\\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Kết quả.} 15.827 câu thuộc 8 môn (bảng~\ref{tab:d1-subj}), gồm 1.396 câu đề chính thức (2019--2023), 1.593 câu đề minh họa và 12.838 câu đề luyện (không rõ năm, ghi ``$\le 2023$''). Khi so 30 câu ngẫu nhiên bằng tay với tệp gốc, cả 30 câu đều khớp. Chạy lại bộ chuyển đổi cho đúng cùng một tệp (SHA-256 \texttt{e9faba66\dots}), và các notebook kiểm mã này trước khi chấm. Tập hiệu chỉnh và tập kiểm tra chia đôi trong từng nhóm (môn, loại đề) sau khi xáo với seed 0, nên hai nửa hoán đổi được (exchangeable) như B.1 yêu cầu: 7.909 câu hiệu chỉnh và 7.918 câu kiểm tra.
+
+\paragraph{Độ khó.} Nguồn không có nhãn độ khó. Ta gán độ khó thực nghiệm bằng tỉ lệ trả lời đúng trên 12 lần chấm của mỗi câu (3 mô hình $\times$ 4 phép dịch). Câu ``dễ'' có tỉ lệ $\ge 0{,}75$ (3.693 câu), câu ``khó'' có tỉ lệ $\le 0{,}25$ (5.548 câu), còn lại là ``trung bình'' (6.586 câu). Đây là độ khó \emph{đối với ba mô hình này}, không phải mức độ của đề thi. Toán, Hóa và Sinh có ít câu dễ nhất (3,6\%, 7,8\%, 11,8\%); Tiếng Anh có nhiều nhất (51,8\%).
+
+\begin{table}[h]\centering\small
+\caption{Số câu theo môn và độ chính xác (trung bình 4 phép dịch) của ba mô hình.}\label{tab:d1-subj}
+\begin{tabular}{lrccc}\toprule
+Môn & Số câu & 0.5B & 1.5B & 3B \\\midrule
+Tiếng Anh & 2.491 & 0,570 & 0,712 & 0,788 \\
+Toán & 2.030 & 0,351 & 0,396 & 0,503 \\
+Lịch sử & 1.971 & 0,418 & 0,539 & 0,608 \\
+Hóa học & 1.945 & 0,312 & 0,392 & 0,479 \\
+GDCD & 1.879 & 0,548 & 0,663 & 0,723 \\
+Sinh học & 1.845 & 0,306 & 0,405 & 0,487 \\
+Vật lý & 1.842 & 0,349 & 0,391 & 0,502 \\
+Địa lý & 1.824 & 0,358 & 0,492 & 0,549 \\\midrule
+Đề chính thức & 1.396 & 0,465 & 0,566 & 0,664 \\
+Đề minh họa & 1.593 & 0,421 & 0,556 & 0,633 \\
+Đề luyện & 12.838 & 0,400 & 0,494 & 0,573 \\\bottomrule
+\end{tabular}
+\end{table}
+
+%--------------------------------------------------------------------------------------------------
+\subsection{D.2. Kiểm soát nhiễm dữ liệu}
+\label{sec:d2}
+
+Toàn bộ VNHSGE có trước năm 2024, nên có thể đã nằm trong dữ liệu huấn luyện của Qwen2.5 (phát hành 19/09/2024; ngày cắt dữ liệu không được công bố, các ước lượng bên ngoài từ 12/2023 đến 06/2024). Notebook \texttt{d2\_contamination.ipynb} làm ba phép kiểm, mỗi phép tìm một dấu hiệu khác của việc học thuộc.
+
+\paragraph{1. Câu hỏi sau ngày cắt.} Đề cho phép dùng bộ tiếng Anh cho phần này. Daily Oracle gắn ngày cho từng câu theo bài báo gốc. Ta so 2.680 câu từ 19/09/2024 đến 30/06/2025 (chắc chắn sau ngày cắt) với 2.255 câu trong một cửa sổ dài bằng như thế, từ 19/02/2023 đến 30/11/2023 (trước ước lượng sớm nhất). Bỏ các câu từ 01/07/2025 vì chúng do một mô hình sinh câu hỏi khác tạo ra. Cần lưu ý: câu Daily Oracle là câu dự báo, nên độ chính xác giảm sau ngày cắt gồm cả phần khó dự báo, không chỉ phần không thể học thuộc. Con số này là cận trên của tác động nhiễm.
+
+\paragraph{2. Hoán vị phương án.} Dùng lại cache của D.3 (bốn phép dịch cho mọi câu). Nếu mô hình học thuộc ``câu này đáp án C'', nó sẽ đúng hơn ở thứ tự gốc, và sau khi dịch vẫn chọn chữ C, lúc này đang mang một phương án sai. Ta đo: độ chính xác ở thứ tự gốc so với ba thứ tự đã dịch (McNemar theo cặp), và tỉ lệ ``giữ chữ cái cũ'' so với mức kỳ vọng nếu chỉ có thiên vị vị trí.
+
+\paragraph{3. Diễn đạt lại.} Lấy 300 câu kiểm tra không có công thức, 50 câu cho mỗi môn trong sáu môn: Sinh, Hóa, GDCD, Địa, Sử, Lý. Bỏ Toán và Tiếng Anh, vì diễn đạt lại dễ làm đổi đáp án của câu công thức hoặc câu ngữ pháp. Qwen2.5-7B-Instruct (4 bit) viết lại thân câu, giữ nguyên số liệu, tên riêng và phương án. \texttt{analysis.paraphrase\_problem} loại các bản rỗng, chép lại yêu cầu, có chữ Hán, Nhật hoặc Hàn, không đổi, độ dài lệch quá 2 lần, lộ danh sách phương án, hoặc chứa nguyên văn một phương án mà câu gốc không có (tức là đã trả lời luôn câu hỏi). Hai luật về chữ Hán và về phương án được thêm sau khi đọc đầu ra của lần chạy; điểm đã lưu trong cache nên chỉ cần lọc lại, không phải chạy lại. Câu gốc và câu diễn đạt lại được chấm như nhau và so bằng McNemar. Nếu mô hình học thuộc mặt chữ, độ chính xác sẽ giảm khi đổi cách diễn đạt.
+
+\paragraph{Kết quả.} Chạy trên Kaggle (GPU T4) ngày 02/12/2026, 29 phút. Ba phép kiểm đều không thấy dấu hiệu học thuộc (bảng~\ref{tab:d2}); số liệu đầy đủ nằm trong tệp \texttt{results/d2\_contamination.md}.
+\begin{enumerate}
+  \item \emph{Sau ngày cắt.} Độ chính xác không giảm mà còn tăng: $+1{,}4$ điểm phần trăm (0.5B, không có ý nghĩa), $+4{,}5$ (1.5B) và $+3{,}0$ (3B), khoảng tin cậy 95\% khoảng $\pm 2{,}8$. Nếu mô hình học thuộc câu trước ngày cắt thì hiệu phải âm. Mức tăng nhiều khả năng đến từ thành phần câu hỏi thay đổi giữa hai giai đoạn: ở mô hình 3B, nhóm ``Other'' tăng từ $0{,}44$ lên $0{,}57$ và số câu của nhóm này tăng từ 59 lên 212.
+  \item \emph{Hoán vị.} Thứ tự gốc chỉ hơn trung bình ba thứ tự đã dịch $0{,}4$--$0{,}8$ điểm phần trăm. Trong 9 kiểm định McNemar (3 mô hình $\times$ 3 phép dịch) chỉ một cái có $p < 0{,}05$ (3B, dịch 2, $p = 0{,}021$), không qua ngưỡng Bonferroni $0{,}05/9 \approx 0{,}0056$. Tỉ lệ chọn lại chữ cái cũ trên các câu sai bằng $0{,}965$--$1{,}023$ lần mức mà thiên vị vị trí dự đoán: mô hình không nhớ chữ cái đáp án.
+  \item \emph{Diễn đạt lại.} 206/300 bản qua bộ lọc (loại 54 vì độ dài, 22 vì lộ phương án, 9 vì chữ Hán, 8 vì chứa nguyên văn một phương án, 1 vì chép yêu cầu). Độ chính xác giảm $1$--$4$ điểm phần trăm nhưng không có ý nghĩa ($p = 0{,}21$; $0{,}11$; $0{,}86$). Bản diễn đạt lại cũng hơi khó hơn bản gốc vì nghĩa có thể lệch nhẹ, nên mức giảm này là cận trên của phần học thuộc mặt chữ. Với 206 cặp, mức giảm vài điểm phần trăm vẫn có thể không phát hiện được.
+\end{enumerate}
+Các phép kiểm này không loại trừ được việc mô hình đã học \emph{nội dung} kiến thức từ tài liệu ôn thi công khai, nhưng đó cũng chính là điều đề thi muốn kiểm tra.
+
+\begin{table}[h]\centering\small
+\caption{Kiểm soát nhiễm. Độ chính xác là trung bình 4 phép dịch; Daily Oracle là tiếng Anh, hai cột còn lại là VNHSGE.}\label{tab:d2}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lccccc}\toprule
+ & \multicolumn{2}{c}{Daily Oracle} & Hoán vị & \multicolumn{2}{c}{Diễn đạt lại (206 cặp)} \\
+Mô hình & trước / sau & sau $-$ trước & gốc $-$ dịch & gốc / mới & $p$ \\\midrule
+0.5B & 0,478 / 0,492 & $+0{,}014 \pm 0{,}028$ & $+0{,}006$ & 0,413 / 0,379 & 0,21 \\
+1.5B & 0,554 / 0,599 & $+0{,}045 \pm 0{,}028$ & $+0{,}004$ & 0,505 / 0,461 & 0,11 \\
+3B & 0,589 / 0,620 & $+0{,}030 \pm 0{,}027$ & $+0{,}008$ & 0,592 / 0,583 & 0,86 \\\bottomrule
+\end{tabular}
+\end{table}
+
+%--------------------------------------------------------------------------------------------------
+\subsection{D.3. Đánh giá có bảo đảm}
+\label{sec:d3}
+
+\paragraph{Độ chính xác.} Bảng~\ref{tab:d3-acc} cho độ chính xác kèm khoảng tin cậy 95\% theo xấp xỉ chuẩn:
+\[ \hat p \pm 1{,}96\sqrt{\hat p(1-\hat p)/n}. \]
+ Mô hình lớn hơn đúng nhiều hơn ở mọi môn và mọi loại đề (bảng~\ref{tab:d1-subj}). Ở mọi kích cỡ, độ chính xác trên VNHSGE thấp hơn trên MMLU: tiếng Việt và đề có công thức khó hơn với các mô hình này.
+
+\begin{table}[h]\centering\small
+\caption{Độ chính xác trên 15.827 câu VNHSGE và 13.826 câu MMLU (trung bình 4 phép dịch, khoảng tin cậy 95\%).}\label{tab:d3-acc}
+\begin{tabular}{lccc}\toprule
+Mô hình & VNHSGE & MMLU & Thời gian chấm VNHSGE, bộ nhớ đỉnh \\\midrule
+Qwen2.5-0.5B & $0{,}4076 \pm 0{,}0077$ & $0{,}4869 \pm 0{,}0083$ & 8,8 phút, -- \\
+Qwen2.5-1.5B & $0{,}5062 \pm 0{,}0078$ & $0{,}6075 \pm 0{,}0081$ & 27,8 phút, 3,62 GiB \\
+Qwen2.5-3B & $0{,}5874 \pm 0{,}0077$ & $0{,}6614 \pm 0{,}0079$ & 54,5 phút, 6,78 GiB \\\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{So sánh theo cặp.} Hai mô hình được chấm trên cùng các câu, nên dùng kiểm định McNemar \cite{mcnemar} (mục B.6) với kiểm định nhị thức chính xác trên các câu bất đồng (bảng~\ref{tab:d3-mcnemar}). Cả ba cặp đều khác nhau rất xa mức ngẫu nhiên. Khoảng tin cậy của hai tỉ lệ độc lập ở bảng~\ref{tab:d3-acc} cũng không chồng nhau, nhưng McNemar mạnh hơn: nó bỏ đi phần biến thiên do độ khó của từng câu, phần mà hai mô hình cùng chịu.
+
+\begin{table}[h]\centering\small
+\caption{McNemar trên 15.827 câu VNHSGE. $n_{10}$: chỉ mô hình thứ nhất đúng; $n_{01}$: chỉ mô hình thứ hai đúng.}\label{tab:d3-mcnemar}
+\begin{tabular}{lrrl}\toprule
+Cặp & $n_{10}$ & $n_{01}$ & $p$ (hai phía) \\\midrule
+0.5B -- 1.5B & 1.834 & 3.395 & $8{,}9 \cdot 10^{-105}$ \\
+0.5B -- 3B & 1.519 & 4.364 & $8{,}1 \cdot 10^{-314}$ \\
+1.5B -- 3B & 1.359 & 2.643 & $4{,}8 \cdot 10^{-93}$ \\\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Tập dự đoán conformal.} Ngưỡng tính trên 7.909 câu hiệu chỉnh và kiểm trên 7.918 câu kiểm tra (bảng~\ref{tab:d3-conf}). Để kiểm đúng mệnh đề ``độ phủ kỳ vọng qua các cách chia'' của B.1, ta lặp lại với năm cách chia 50/50 ngẫu nhiên (seed 0--4) và báo trung bình (độ lệch chuẩn). Năm lần chia cho độ phủ $0{,}8984$--$0{,}9009$ ở $\alpha = 0{,}1$ và $0{,}9504$--$0{,}9518$ ở $\alpha = 0{,}05$, khớp lý thuyết.
+
+Riêng mô hình 3B, ở cách chia chính thức với $\alpha = 0{,}1$, độ phủ chỉ đạt $0{,}8910$. Đây không phải vi phạm. Bảo đảm của B.1 là về giá trị kỳ vọng. Một lần chia mang sai số lấy mẫu của cả nửa hiệu chỉnh lẫn nửa kiểm tra; riêng nửa kiểm tra đã có sai số chuẩn khoảng $\sqrt{0{,}9 \cdot 0{,}1 / 7918} \approx 0{,}0034$. Con số nên trích là trung bình năm lần chia, $0{,}8984$.
+
+Mô hình tốt hơn cho tập nhỏ hơn ở cùng mức bảo đảm: $3{,}11 \to 2{,}63 \to 2{,}28$ phương án ở $\alpha = 0{,}1$. APS cho tập lớn hơn điểm thường ở mọi cấu hình, đổi lại tập thích nghi theo độ khó của câu.
+
+\begin{table}[h]\centering\small
+\caption{Conformal trên VNHSGE: ngưỡng $\hat q$ / độ phủ / cỡ tập trung bình ở cách chia chính thức, và độ phủ trung bình (SD) qua năm cách chia ngẫu nhiên với điểm thường.}\label{tab:d3-conf}
+\begin{tabular}{llccc}\toprule
+Mô hình & $\alpha$ & Điểm thường & APS & 5 lần chia: độ phủ \\\midrule
+0.5B & 0,10 & 0,785 / 0,9009 / 3,111 & 0,870 / 0,8939 / 3,231 & 0,8999 (0,0053) \\
+0.5B & 0,05 & 0,811 / 0,9519 / 3,410 & 0,932 / 0,9481 / 3,581 & 0,9518 (0,0048) \\
+1.5B & 0,10 & 0,817 / 0,8996 / 2,634 & 0,882 / 0,8985 / 2,803 & 0,9009 (0,0047) \\
+1.5B & 0,05 & 0,859 / 0,9502 / 2,992 & 0,939 / 0,9492 / 3,208 & 0,9511 (0,0012) \\
+3B & 0,10 & 0,811 / 0,8910 / 2,284 & 0,856 / 0,8964 / 2,472 & 0,8984 (0,0019) \\
+3B & 0,05 & 0,855 / 0,9462 / 2,673 & 0,923 / 0,9494 / 2,933 & 0,9504 (0,0030) \\\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Độ phủ theo môn.} B.1 chỉ bảo đảm độ phủ \emph{biên}, tức là trung bình trên mọi câu, không bảo đảm cho từng môn. Bảng~\ref{tab:d3-subj} cho thấy điều đó:
+\begin{itemize}
+  \item Môn Lịch sử bị phủ thiếu ở cả ba mô hình ($0{,}820$, $0{,}842$, $0{,}842$ ở $\alpha = 0{,}1$). Địa lý và Sinh học tụt dần dưới mức $0{,}9$ khi mô hình lớn lên.
+  \item Toán và Hóa với mô hình 0.5B bị phủ thừa ($0{,}995$; $0{,}972$) vì tập gần như chứa cả bốn phương án: mô hình gần mức đoán ngẫu nhiên ở hai môn này.
+  \item Muốn bảo đảm cho từng môn thì phải hiệu chỉnh riêng theo môn (Mondrian conformal), đổi lại mỗi môn chỉ còn khoảng 900 câu hiệu chỉnh. Bước này để cho hướng phát triển.
+\end{itemize}
+
+\begin{table}[h]\centering\small
+\caption{Độ phủ / cỡ tập trung bình theo môn, $\alpha = 0{,}1$, điểm thường, một ngưỡng chung.}\label{tab:d3-subj}
+\begin{tabular}{lrccc}\toprule
+Môn & $n_{\text{test}}$ & 0.5B & 1.5B & 3B \\\midrule
+Sinh học & 923 & 0,911 / 3,44 & 0,881 / 3,01 & 0,880 / 2,71 \\
+Hóa học & 973 & 0,972 / 3,78 & 0,953 / 3,36 & 0,914 / 2,87 \\
+GDCD & 940 & 0,839 / 2,32 & 0,878 / 1,84 & 0,881 / 1,62 \\
+Tiếng Anh & 1.246 & 0,843 / 2,16 & 0,929 / 1,89 & 0,953 / 1,77 \\
+Địa lý & 913 & 0,882 / 3,19 & 0,858 / 2,59 & 0,854 / 2,23 \\
+Lịch sử & 986 & 0,820 / 2,62 & 0,842 / 2,20 & 0,842 / 1,94 \\
+Toán & 1.016 & 0,995 / 3,93 & 0,930 / 3,25 & 0,882 / 2,55 \\
+Vật lý & 921 & 0,958 / 3,71 & 0,914 / 3,13 & 0,904 / 2,74 \\\bottomrule
+\end{tabular}
+\end{table}
+
+%--------------------------------------------------------------------------------------------------
+\subsection{D.4. Triển khai hiệu quả}
+\label{sec:d4}
+
+\paragraph{Lượng tử hóa.} Notebook \texttt{d4\_deployment.ipynb} chấm 3.000 câu kiểm tra ngẫu nhiên (seed 0, thứ tự gốc) bằng Qwen2.5-1.5B và 3B ở năm cấu hình:
+\begin{itemize}
+  \item FP16, dùng làm mốc;
+  \item INT8 của \texttt{bitsandbytes} (LLM.int8 \cite{llmint8}, giữ các cột ngoại lai ở FP16);
+  \item NF4 4 bit \cite{qlora} của \texttt{bitsandbytes};
+  \item INT8 và INT4 đối xứng nhóm 64 bằng chính \texttt{quantize\_model} của A.3.
+\end{itemize}
+Với hai cấu hình \texttt{bitsandbytes}, độ trễ và bộ nhớ đo được là thật. Hai cấu hình A.3 giải lượng tử về FP16 để chạy, nên chỉ cho độ chính xác; bộ nhớ của chúng được tính theo kích thước đóng gói. Các đại lượng đo:
+\begin{itemize}
+  \item độ chính xác và McNemar so với FP16;
+  \item ECE 15 ô \cite{guo}: trung bình có trọng số của $|\text{độ chính xác} - \text{độ tin cậy}|$ trong từng ô của xác suất lớn nhất;
+  \item độ trễ mỗi câu ở lô cỡ 1 (100 câu, sau 5 lần chạy khởi động);
+  \item bộ nhớ trọng số và bộ nhớ GPU đỉnh.
+\end{itemize}
+
+\paragraph{Giải mã suy đoán.} Mô hình đích Qwen2.5-3B-Instruct, mô hình nháp Qwen2.5-0.5B-Instruct (chung tokenizer). Chạy trên 30 câu Toán với yêu cầu giải từng bước, tối đa 256 token, giải mã tham lam (greedy). Với $\gamma \in \{2, 4, 8\}$ cố định, đo:
+\begin{itemize}
+  \item tốc độ thực so với chỉ dùng mô hình đích;
+  \item số token mỗi lần gọi mô hình đích, đếm bằng hook trên hàm forward;
+  \item tỉ lệ chấp nhận $a$ suy ra từ công thức B.3;
+  \item tốc độ dự đoán theo công thức của C.3 với chi phí nháp $c$ đo thật;
+  \item văn bản sinh ra có giống hệt bản không suy đoán hay không.
+\end{itemize}
+
+\paragraph{Kết quả lượng tử hóa.} Chạy trên Kaggle (Tesla T4) ngày 02/12/2026, 60 phút; số liệu đầy đủ nằm trong tệp \texttt{results/d4\_deployment.md}. Bảng~\ref{tab:d4-quant} cho thấy:
+\begin{itemize}
+  \item \emph{8 bit gần như không mất gì.} Cả INT8 của \texttt{bitsandbytes} lẫn INT8 của A.3 đều không khác FP16 theo McNemar ($p \ge 0{,}36$). Với 3B, INT8 của A.3 có $n_{10} = n_{01} = 22$.
+  \item \emph{4 bit mất độ chính xác có ý nghĩa.} NF4 mất $2{,}2$--$2{,}6$ điểm phần trăm, INT4 đối xứng của A.3 mất $4{,}0$--$4{,}4$. Cùng nhóm 64, NF4 tốt hơn vì 16 mức của nó đặt theo phân vị phân phối chuẩn, khớp với trọng số hình chuông. INT4 đặt các mức cách đều, với sai số $\Delta^2/12$ như B.4.
+  \item \emph{Hiệu chỉnh xác suất gần như giữ nguyên.} ECE ở mức $0{,}03$--$0{,}04$, trừ INT4 của A.3 và NF4 trên mô hình 1.5B.
+  \item \emph{Bộ nhớ.} INT8 giảm 42--45\% bộ nhớ trọng số, NF4 giảm 64--68\%. Mức giảm chưa đạt 50\% và 75\% vì lớp embedding vẫn giữ FP16.
+  \item \emph{Tốc độ.} Trên T4 với lô cỡ 1, lượng tử hóa làm \emph{chậm} đi: INT8 chậm 3,7--4,4 lần vì LLM.int8 tách mỗi phép nhân ma trận thành phần INT8 và phần ngoại lai FP16; NF4 chậm 1,6--1,7 lần vì phải giải lượng tử mỗi lần gọi. Lượng tử hóa ở đây đổi tốc độ lấy bộ nhớ.
+\end{itemize}
+
+\begin{table}[h]\centering\small
+\caption{Lượng tử hóa trên 3.000 câu VNHSGE. Độ trễ là trung vị mỗi câu ở lô cỡ 1. Dấu * là kích thước đóng gói; các cấu hình A.3 chạy bằng trọng số FP16 đã giải lượng tử, nên không có độ trễ riêng.}\label{tab:d4-quant}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{llcrccc}\toprule
+Mô hình & Cấu hình & Độ chính xác & $n_{10}/n_{01}$, $p$ so với FP16 & ECE & Độ trễ (ms) & Trọng số (GiB) \\\midrule
+1.5B & FP16 & $0{,}484 \pm 0{,}018$ & -- & 0,036 & 48 & 2,88 \\
+1.5B & INT8 bnb & $0{,}481 \pm 0{,}018$ & 71/61, 0,43 & 0,039 & 211 & 1,66 \\
+1.5B & NF4 bnb & $0{,}458 \pm 0{,}018$ & 243/165, $1{,}3\cdot10^{-4}$ & 0,055 & 76 & 1,05 \\
+1.5B & INT8 A.3 & $0{,}482 \pm 0{,}018$ & 18/12, 0,36 & 0,038 & -- & 1,69* \\
+1.5B & INT4 A.3 & $0{,}444 \pm 0{,}018$ & 302/182, $5{,}5\cdot10^{-8}$ & 0,078 & -- & 1,08* \\\midrule
+3B & FP16 & $0{,}553 \pm 0{,}018$ & -- & 0,032 & 67 & 5,75 \\
+3B & INT8 bnb & $0{,}550 \pm 0{,}018$ & 107/98, 0,58 & 0,036 & 248 & 3,16 \\
+3B & NF4 bnb & $0{,}531 \pm 0{,}018$ & 235/169, 0,0012 & 0,031 & 113 & 1,87 \\
+3B & INT8 A.3 & $0{,}553 \pm 0{,}018$ & 22/22, 1 & 0,031 & -- & 3,24* \\
+3B & INT4 A.3 & $0{,}510 \pm 0{,}018$ & 368/237, $1{,}1\cdot10^{-7}$ & 0,028 & -- & 1,95* \\\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Kết quả giải mã suy đoán.} Chỉ dùng mô hình đích: 7.300 token trong 377,5 giây (19,3 token/giây). Chi phí nháp đo được là $c = 0{,}661$ lần một lượt của mô hình đích cho mỗi token (bảng~\ref{tab:d4-spec}).
+\begin{itemize}
+  \item \emph{Tỉ lệ chấp nhận ổn định.} $a \approx 0{,}80$ ở cả ba giá trị $\gamma$, đúng giả thiết $a$ không đổi của B.3.
+  \item \emph{Công thức C.3 khớp với đo thật.} Thay $c$ đo được vào $\text{tok/lượt}/(1+\gamma c)$ cho tốc độ dự đoán lệch thực tế không quá $0{,}01$ lần.
+  \item \emph{Tăng tốc nhỏ vì mô hình nháp quá đắt.} Mô hình 0.5B chỉ có $1/6$ số tham số nhưng tốn $2/3$ thời gian của mô hình đích cho mỗi token: ở lô cỡ 1 trên T4, thời gian bị chi phối bởi số lần gọi kernel và băng thông bộ nhớ chứ không bởi số phép tính, nên 24 lớp không rẻ hơn 36 lớp là bao. Với $c = 0{,}66$, $\gamma$ càng nhỏ càng tốt; từ $\gamma = 4$ trở đi còn chậm hơn chỉ dùng mô hình đích. Cũng theo C.3, với cùng $a$, một mô hình nháp có $c \approx 0{,}1$ sẽ cho khoảng $2{,}4$ lần ở $\gamma = 4$.
+  \item \emph{Văn bản không giống hệt ở 4--8/30 câu.} Theo B.2, giải mã tham lam có suy đoán phải cho đúng văn bản của mô hình đích nếu tính chính xác. Nguyên nhân nhiều khả năng là làm tròn FP16: kiểm $\gamma + 1$ token trong một lượt dùng kernel khác với sinh từng token, và các trường hợp hai token gần bằng điểm nhau có thể bị đảo. Nhóm chưa kiểm điều này đến từng token. Kiểm định $\chi^2$ của A.4, chạy FP32 trên CPU, đã xác nhận phân phối được giữ nguyên.
+\end{itemize}
+
+\begin{table}[h]\centering\small
+\caption{Giải mã suy đoán: đích Qwen2.5-3B-Instruct, nháp 0.5B-Instruct, 30 câu Toán, tham lam, tối đa 256 token.}\label{tab:d4-spec}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{rccccccc}\toprule
+$\gamma$ & Thời gian (s) & Token/s & Tăng tốc & Token/lượt đích & $a$ suy ra & Dự đoán C.3 & Giống hệt \\\midrule
+2 & 357,3 & 20,4 & 1,06 & 2,450 & 0,804 & 1,06 & 26/30 \\
+4 & 405,6 & 18,0 & 0,93 & 3,378 & 0,803 & 0,93 & 23/30 \\
+8 & 547,9 & 13,3 & 0,69 & 4,284 & 0,797 & 0,68 & 22/30 \\\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Khuyến nghị.} Với mô hình 1.5B--3B trên T4: cần tiết kiệm bộ nhớ thì dùng INT8, vì nó không mất độ chính xác; nếu chấp nhận mất 2--3 điểm phần trăm thì dùng NF4. Cần tốc độ thì giữ FP16. Với cặp mô hình và phần cứng này, giải mã suy đoán chỉ nhanh hơn tối đa 6\%.
+
+%--------------------------------------------------------------------------------------------------
+\subsection{D.5. Phân tích bất định và luật từ chối trả lời}
+\label{sec:d5}
+
+\paragraph{Môn và dạng câu bất định.} Cỡ tập dự đoán là thước đo bất định có hiệu chỉnh: tập càng lớn, mô hình càng phân vân. Theo bảng~\ref{tab:d3-subj} và bảng~\ref{tab:d5-tags}:
+\begin{itemize}
+  \item Bất định cao nhất là các môn Toán, Lý, Hóa, Sinh và câu có công thức (chứa \texttt{\$}). Ví dụ ở 3B, câu có công thức có cỡ tập $2{,}84$ và độ chính xác $0{,}473$; câu không có công thức là $1{,}99$ và $0{,}645$.
+  \item Bất định thấp nhất là Tiếng Anh và GDCD.
+  \item Câu hỏi phủ định (``phát biểu nào \emph{không} đúng'') không khó hơn: độ chính xác còn nhỉnh hơn một chút. Nhãn này là luật heuristic và chỉ có 238 câu kiểm tra.
+\end{itemize}
+
+\begin{table}[h]\centering\small
+\caption{Cỡ tập trung bình ($\alpha = 0{,}1$) / độ chính xác theo dạng câu, tập kiểm tra.}\label{tab:d5-tags}
+\begin{tabular}{lrccc}\toprule
+Nhóm & $n_{\text{test}}$ & 0.5B & 1.5B & 3B \\\midrule
+Có công thức & 2.728 & 3,85 / 0,321 & 3,36 / 0,368 & 2,84 / 0,473 \\
+Không công thức & 5.190 & 2,72 / 0,446 & 2,25 / 0,572 & 1,99 / 0,645 \\
+Câu phủ định & 238 & 3,12 / 0,437 & 2,54 / 0,563 & 2,20 / 0,618 \\
+Câu khẳng định & 7.680 & 3,11 / 0,402 & 2,64 / 0,500 & 2,29 / 0,585 \\\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Luật từ chối.} Luật được cố định \emph{trước} khi chạy: chỉ trả lời khi tập dự đoán với $\alpha = 0{,}1$ (điểm thường) có đúng một phương án, còn lại thì từ chối. Ngưỡng lấy từ tập hiệu chỉnh, luật được đánh giá trên tập kiểm tra. Mốc so sánh trả lời cùng số câu, nhưng chọn các câu có xác suất lớn nhất cao nhất (bảng~\ref{tab:d5-rule}).
+
+\begin{table}[h]\centering\small
+\caption{Luật ``chỉ trả lời khi tập có một phương án'', $\alpha = 0{,}1$, tập kiểm tra.}\label{tab:d5-rule}
+\begin{tabular}{lcccc}\toprule
+Mô hình & Tỉ lệ trả lời & Độ chính xác khi trả lời & Mốc cùng tỉ lệ & Độ chính xác mọi câu \\\midrule
+0.5B & 0,091 & 0,7981 & 0,8162 & 0,4028 \\
+1.5B & 0,212 & 0,8711 & 0,8765 & 0,5020 \\
+3B & 0,298 & 0,8886 & 0,8979 & 0,5856 \\\bottomrule
+\end{tabular}
+\end{table}
+
+Luật nâng độ chính xác trên các câu được trả lời từ $0{,}40$--$0{,}59$ lên $0{,}80$--$0{,}89$, nhưng \emph{không} tốt hơn mốc chọn theo độ tin cậy. Trong lưới độ nhạy ($\alpha \in \{0{,}2;\ 0{,}1;\ 0{,}05\}$, cỡ tập tối đa $k \in \{1, 2\}$; chỉ để mô tả, không dùng để chọn), luật chỉ hơn mốc ở một ô (1.5B, $\alpha = 0{,}05$, $k = 1$).
+
+Lý do: với điểm thường, tập chỉ có một phương án nghĩa là chỉ phương án đầu có $\hat p(y\mid x) \ge 1 - \hat q$. Với $1-\hat q \approx 0{,}2$, điều đó gần như tương đương với việc xác suất lớn nhất đủ cao, nên luật xếp các câu gần trùng thứ tự theo xác suất lớn nhất. Giá trị của tập conformal ở đây vì vậy nằm ở \emph{bảo đảm độ phủ} của tập, không nằm ở cách chọn câu để trả lời.
+
+\paragraph{Đề xuất.} Một hệ thống trả lời nên:
+\begin{enumerate}
+  \item trả lời khi tập có một phương án;
+  \item khi tập có hai hoặc ba phương án, trả về cả tập kèm mức bảo đảm $1-\alpha$, thay vì một đáp án duy nhất;
+  \item từ chối khi tập chứa cả bốn phương án.
+\end{enumerate}
+Với các môn bị phủ thiếu như Lịch sử, nên hiệu chỉnh ngưỡng riêng theo môn trước khi dùng.

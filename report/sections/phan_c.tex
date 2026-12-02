@@ -9,7 +9,7 @@
 Mỗi bài dùng lại một công thức đã chứng minh ở Phần B: C.1 dùng công thức KV cache (mục B.5), C.2 dùng sai số lượng tử $\Delta^2/12$ (mục B.4), C.3 dùng số token kỳ vọng (mục B.3) và C.4 dùng ngưỡng conformal (mục B.1). Mỗi mục được trình bày theo thứ tự: đề bài, giả thiết, các bước tính, và nhận xét đối chiếu với code của dự án. Đơn vị bộ nhớ: $1$ GiB $= 2^{30}$ byte, $1$ GB $= 10^9$ byte.
 
 %==================================================================================================
-\subsection*{C.1. Bộ nhớ trọng số và KV cache của mô hình 7B}
+\subsection{C.1. Bộ nhớ trọng số và KV cache của mô hình 7B}
 \label{sec:c1}
 
 \begin{quote}
@@ -97,7 +97,7 @@ INT4 & $\lfloor 12{,}74 / 2 \rfloor = \lfloor 6{,}37 \rfloor = 6$ & $\lfloor 12{
 \end{nhanxet}
 
 %==================================================================================================
-\subsection*{C.2. Lượng tử hóa bằng tay một vector 4 bit}
+\subsection{C.2. Lượng tử hóa bằng tay một vector 4 bit}
 \label{sec:c2}
 
 \begin{quote}
@@ -168,7 +168,7 @@ MSE trên cùng 4 phần tử giảm khoảng $36$ lần. Nếu chỉ tính trê
 \end{nhanxet}
 
 %==================================================================================================
-\subsection*{C.3. Số token kỳ vọng và tốc độ tăng của speculative decoding}
+\subsection{C.3. Số token kỳ vọng và tốc độ tăng của speculative decoding}
 \label{sec:c3}
 
 \begin{quote}
@@ -214,7 +214,7 @@ $8$ & $0{,}134218$  & $0{,}865782/0{,}2 = 4{,}3289$    & $1{,}40$ & $3{,}092$ \\
 \end{nhanxet}
 
 %==================================================================================================
-\subsection*{C.4. Ngưỡng conformal từ 20 điểm calibration}
+\subsection{C.4. Ngưỡng conformal từ 20 điểm calibration}
 \label{sec:c4}
 
 \begin{quote}

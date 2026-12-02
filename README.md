@@ -9,10 +9,10 @@ Machine Learning big assignment, class QT02, Group 4. See `docs/planning/machine
 | `src/machinelearningproject/` | All code: dataset converters, scorer (A.1), conformal (A.2), quantizer (A.3), speculative decoding (A.4), tiny Transformer |
 | `notebooks/` | Colab notebooks; each embeds a snapshot of `src/` and reads/writes `My Drive/prjML/` |
 | `results/` | Recorded outputs of every run (tables in `.md`, raw reports in `.txt`, per-layer CSVs) |
-| `docs/` | Datasheets (`datasheet_*.md`); `assignment/` the task statement; `planning/` proposal, plans, requirement matrix; `notes/` study notes |
+| `docs/` | Datasheets (`datasheet_*.md`), model card (`model_card_qwen2.5.md`); `assignment/` the task statement; `planning/` proposal, plans, requirement matrix; `notes/` study notes |
 | `openspec/` | Specs (`specs/`) and changes (`changes/`, finished ones in `changes/archive/`) |
 | `data/` | Raw and processed data, git-ignored; rebuilt by the commands below |
-| `report/` | LaTeX report (to be written) |
+| `report/` | LaTeX report: `main.tex` (all parts, 34 pages), `phan_b_rieng.tex` and `phan_c_rieng.tex` (Parts B and C alone); bodies in `sections/` |
 
 ## Data
 
@@ -114,3 +114,19 @@ uv run python -c "from machinelearningproject.speculative import _self_test; _se
 The speculative check draws 60,000 samples three times, so expect it to take a minute or more.
 
 `notebooks/ai_scorer.ipynb` is the Colab notebook with its saved outputs: the scorer over all questions with four option shifts, conformal sets and coverage, the A.3 error on Qwen2.5-0.5B, and the A.4 checks on toy and real models. It needs a GPU, the data file on Google Drive and the repo cloned into `/content/project`.
+
+## Part D on Colab
+
+Every GPU run is a Colab notebook (T4). Each one embeds a snapshot of `src/`, checks the data hash, and caches its outputs in `My Drive/prjML/`, so a rerun after a disconnect continues where it stopped.
+
+| Notebook | Part | Time | Report on Drive |
+|---|---|---|---|
+| `vnhsge_three_models.ipynb` | D.1 difficulty, D.3, D.5 | ~75 min | `prjML/vnhsge/vnhsge_report_3models.txt` |
+| `d2_contamination.ipynb` | D.2: Daily Oracle before/after the cutoff, option permutations (from the D.3 caches), 300 paraphrased stems | ~45 min | `prjML/d2/d2_report.txt` |
+| `d4_deployment.ipynb` | D.4: FP16 / bitsandbytes INT8, NF4 / A.3 INT8, INT4 on 3,000 questions; speculative decoding (3B-Instruct target, 0.5B-Instruct draft) on 30 Mathematics questions | ~80 min | `prjML/d4/d4_report.txt` |
+
+The analysis helpers they use (McNemar, ECE, paraphrase checks, the B.3 yield and its inverse) are in `analysis.py`: `uv run python -m machinelearningproject.analysis` runs its self-test.
+
+## Reproduce everything
+
+`bash reproduce.sh` downloads the pinned data, rebuilds the three JSONL files, prints their hashes and runs every self-test on the CPU. At the end it prints the order of the Colab notebooks. The report builds with `cd report && pdflatex main.tex && pdflatex main.tex`.

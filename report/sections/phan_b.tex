@@ -16,7 +16,7 @@ Ký hiệu chung trong phần này:
 Mỗi mục được trình bày theo cùng một thứ tự: đề bài, ký hiệu và giả thiết, ý tưởng, các bước chứng minh, và cuối cùng là đối chiếu với kết quả thực nghiệm của dự án.
 
 %==================================================================================================
-\subsection*{B.1. Bảo đảm độ phủ của conformal prediction}
+\subsection{B.1. Bảo đảm độ phủ của conformal prediction}
 \label{sec:b1}
 
 \begin{quote}
@@ -130,7 +130,7 @@ Bước 2 (trường hợp $k > n$) cùng Bước 6 và 7 (trường hợp $k \l
 \end{nhanxet}
 
 %==================================================================================================
-\subsection*{B.2. Speculative decoding giữ nguyên phân phối}
+\subsection{B.2. Speculative decoding giữ nguyên phân phối}
 \label{sec:b2}
 
 \begin{quote}
@@ -147,7 +147,7 @@ Bước 2 (trường hợp $k > n$) cùng Bước 6 và 7 (trường hợp $k \l
 
 \paragraph{Ý tưởng.} Bước chấp nhận tạo ra đúng phần xác suất $\min\{p(x), q(x)\}$ cho mỗi token. Phần còn thiếu để đạt tới $p(x)$ là $(p(x) - q(x))_+$. Bước rút lại khi bị loại bù đúng phần thiếu đó.
 
-\buoc{1}{Hai đẳng thức về phần dương}
+\buoc{1}{Ba đẳng thức về phần dương}
 \begin{bode}\label{bd:b2-tv}
 (a) $\displaystyle \sum_x (p(x) - q(x))_+ = d_{\mathrm{TV}}(p,q)$; \quad (b) $\displaystyle \sum_x \min\{p(x), q(x)\} = 1 - d_{\mathrm{TV}}(p,q)$; \quad (c) $\min\{p(x), q(x)\} + (p(x) - q(x))_+ = p(x)$ với mọi $x$.
 \end{bode}
@@ -234,7 +234,7 @@ Xác suất chấp nhận là $0{,}2 + 0{,}3 + 0{,}2 = 0{,}7$, và $d_{\mathrm{T
 \end{nhanxet}
 
 %==================================================================================================
-\subsection*{B.3. Số token kỳ vọng mỗi lần gọi mô hình đích}
+\subsection{B.3. Số token kỳ vọng mỗi lần gọi mô hình đích}
 \label{sec:b3}
 
 \begin{quote}
@@ -307,7 +307,7 @@ Với $a < 1$, chia cho $1 - a > 0$: \quad $G = \dfrac{1 - a^{\gamma+1}}{1 - a}$
 \end{nhanxet}
 
 %==================================================================================================
-\subsection*{B.4. Sai số của lượng tử hóa đều}
+\subsection{B.4. Sai số của lượng tử hóa đều}
 \label{sec:b4}
 
 \begin{quote}
@@ -408,7 +408,7 @@ Ví dụ ở 8 bit ($q_{\max} = 127$): nếu mọi kênh nằm trong $[-1, 1]$ t
 \end{nhanxet}
 
 %==================================================================================================
-\subsection*{B.5. Dung lượng KV cache; so sánh MHA và GQA}
+\subsection{B.5. Dung lượng KV cache; so sánh MHA và GQA}
 \label{sec:b5}
 
 \begin{quote}
@@ -573,7 +573,7 @@ Ví dụ tính cho Qwen2.5-0.5B: mỗi token cần $2 \cdot 24 \cdot 2 \cdot 64 
 \end{itemize}
 
 %==================================================================================================
-\subsection*{B.6. Kiểm định McNemar}
+\subsection{B.6. Kiểm định McNemar}
 \label{sec:b6}
 
 \begin{quote}

@@ -65,10 +65,12 @@ def quantize_model(model, bits=4, group_size=64, symmetric=True):
     """Copy of the model with every nn.Linear weight replaced by its dequantized value, and one error row per layer.
 
     Embeddings, biases and LayerNorm stay in full precision; the original model is not touched.
+    A Linear whose weight is tied to an embedding table (Qwen2.5's lm_head) is skipped, so the embedding stays exact.
     """
     qmodel, rows = copy.deepcopy(model), []
+    embedded = {id(m.weight) for m in qmodel.modules() if isinstance(m, nn.Embedding)}
     for name, mod in qmodel.named_modules():
-        if isinstance(mod, nn.Linear):
+        if isinstance(mod, nn.Linear) and id(mod.weight) not in embedded:
             w = mod.weight.data.clone()
             t = quantize(w, bits, group_size, symmetric)
             wq = dequantize(t)
@@ -139,3 +141,8 @@ def _self_test():
     ids = torch.randint(0, 50, (4, 10))
     ref = net(ids)
     assert (q8(ids) - ref).abs().max() < (q4(ids) - ref).abs().max()
+    # a Linear tied to the embedding table (lm_head in Qwen2.5) is skipped, so the shared table stays exact
+    tied = nn.Sequential(nn.Embedding(50, 64), nn.Linear(64, 64), nn.Linear(64, 50, bias=False))
+    tied[2].weight = tied[0].weight
+    qt, rows_t = quantize_model(tied, 4, 64)
+    assert len(rows_t) == 1 and torch.equal(qt[0].weight, tied[0].weight) and qt[2].weight is qt[0].weight
