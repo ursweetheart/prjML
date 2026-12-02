@@ -91,6 +91,17 @@ def paraphrase_problem(original, paraphrase, options=()):
     return ""
 
 
+def folds(n, k=5, seed=0):
+    """k disjoint, near-equal random index folds covering range(n)."""
+    return np.array_split(np.random.default_rng(seed).permutation(n), k)
+
+
+def fold_mean_sd(correct, k=5, seed=0):
+    """Accuracy per fold -> (mean, sample SD), the 'mean ± SD over 5 folds' the assignment asks for."""
+    acc = [np.asarray(correct)[f].mean() for f in folds(len(correct), k, seed)]
+    return float(np.mean(acc)), float(np.std(acc, ddof=1))
+
+
 def expected_tokens(a, gamma):
     """B.3: expected tokens per target call, (1 - a^(gamma+1)) / (1 - a); gamma + 1 when a = 1."""
     return gamma + 1.0 if a >= 1 else (1 - a ** (gamma + 1)) / (1 - a)
@@ -183,6 +194,8 @@ def _self_test():
     assert paraphrase_problem(q, "Vì sao?") == "length"
     assert paraphrase_problem(q, "Vì sao chế độ phong kiến sụp đổ?\nA. Do chiến tranh") == "options or answer"
     assert paraphrase_problem(q, "Lí do chính khiến chế độ phong kiến sụp đổ? Đáp án: C") == "options or answer"
+    fs = folds(10, 5); assert sorted(np.concatenate(fs).tolist()) == list(range(10)) and all(len(f) == 2 for f in fs)
+    m, sd = fold_mean_sd(np.array([1, 0] * 50)); assert abs(m - 0.5) < 1e-12 and sd >= 0
     q2, opts = "Dấu hiệu của vi phạm pháp luật là người vi phạm phải", ["có lỗi", "giàu có", "là nam", "trên 30 tuổi"]
     assert paraphrase_problem(q2, "Một dấu hiệu của vi phạm pháp luật là người vi phạm phải có lỗi.", opts) == "states an option"
     assert paraphrase_problem(q2, "Để xác định vi phạm pháp luật, người vi phạm cần thỏa dấu hiệu nào?", opts) == ""

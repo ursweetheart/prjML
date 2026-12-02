@@ -81,3 +81,18 @@ Kho mã có \texttt{pyproject.toml} và \texttt{uv.lock} (Python 3.12, PyTorch, 
   \item Các thí nghiệm GPU chạy bằng notebook trên Colab hoặc Kaggle (T4), theo thứ tự in ra ở cuối script. Mỗi notebook kiểm mã SHA-256 của dữ liệu trước khi chấm và lưu cache trên Google Drive, nên chạy lại sau khi mất kết nối sẽ tiếp tục từ chỗ dừng.
 \end{enumerate}
 Mọi lựa chọn ngẫu nhiên dùng seed cố định: chia dữ liệu seed 0; năm lần chia lại seed 0--4; mẫu D.2 và D.4 seed 0, mẫu Toán của D.4 seed 1. Không có siêu tham số nào được chọn trên tập kiểm tra. Ngưỡng conformal chỉ tính trên tập hiệu chỉnh, và luật từ chối được cố định trước khi chạy.
+
+\paragraph{Trung bình $\pm$ độ lệch chuẩn trên 5 phần gập.} Đề yêu cầu báo kết quả dạng trung bình $\pm$ độ lệch chuẩn trên ít nhất 5 lần chạy hoặc 5 phần gập. Chấm bằng log-xác suất và giải mã tham lam là tất định: chạy lại cho đúng các con số cũ. Vì vậy ta chia ngẫu nhiên các câu thành 5 phần gập (seed 0) và báo trung bình cùng độ lệch chuẩn giữa các phần gập (bảng~\ref{tab:folds}). Độ phủ conformal đã được báo theo cách này qua năm lần chia lại (mục D.3). Bảng được tính lại từ cache trong vài giây bằng \texttt{python -m machinelearningproject.five\_folds}; kết quả nằm trong \texttt{results/five\_folds.txt}.
+
+\begin{table}[h]\centering\small
+\caption{Trung bình $\pm$ độ lệch chuẩn qua 5 phần gập ngẫu nhiên (seed 0). Độ chính xác: D.3 trên 15.827 câu VNHSGE, D.4 trên 3.000 câu; tăng tốc suy đoán trên 30 câu Toán.}\label{tab:folds}
+\begin{tabular}{llc}\toprule
+Đại lượng & Mô hình, cấu hình & Trung bình $\pm$ SD \\\midrule
+D.3, độ chính xác & 0.5B / 1.5B / 3B & $0{,}408 \pm 0{,}009$ / $0{,}506 \pm 0{,}014$ / $0{,}587 \pm 0{,}010$ \\
+D.4, 1.5B & FP16 / INT8 bnb / NF4 & $0{,}484 \pm 0{,}008$ / $0{,}481 \pm 0{,}015$ / $0{,}458 \pm 0{,}016$ \\
+ & INT8 A.3 / INT4 A.3 & $0{,}482 \pm 0{,}009$ / $0{,}444 \pm 0{,}017$ \\
+D.4, 3B & FP16 / INT8 bnb / NF4 & $0{,}553 \pm 0{,}015$ / $0{,}550 \pm 0{,}024$ / $0{,}531 \pm 0{,}007$ \\
+ & INT8 A.3 / INT4 A.3 & $0{,}553 \pm 0{,}017$ / $0{,}510 \pm 0{,}020$ \\
+D.4, tăng tốc & $\gamma = 2$ / 4 / 8 & $1{,}06 \pm 0{,}03$ / $0{,}93 \pm 0{,}05$ / $0{,}70 \pm 0{,}08$ \\\bottomrule
+\end{tabular}
+\end{table}

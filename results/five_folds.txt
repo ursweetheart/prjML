@@ -1,0 +1,20 @@
+Mean ± SD over 5 random folds (seed 0)
+D.3 VNHSGE accuracy, shift average (15,827 questions, about 3,165 per fold)
+  0.5B  0.4076; folds 0.4076 ± 0.0085
+  1.5B  0.5062; folds 0.5062 ± 0.0138
+  3B    0.5874; folds 0.5873 ± 0.0102
+D.4 accuracy, original option order (3,000 questions, 600 per fold)
+  1.5B  fp16      0.4840 ± 0.0083
+  1.5B  int8-bnb  0.4807 ± 0.0147
+  1.5B  nf4-bnb   0.4580 ± 0.0164
+  1.5B  int8-a3   0.4820 ± 0.0088
+  1.5B  int4-a3   0.4440 ± 0.0169
+  3B    fp16      0.5533 ± 0.0149
+  3B    int8-bnb  0.5503 ± 0.0235
+  3B    nf4-bnb   0.5313 ± 0.0068
+  3B    int8-a3   0.5533 ± 0.0166
+  3B    int4-a3   0.5097 ± 0.0202
+D.4 speculative speedup, total target time / total speculative time per fold (30 questions, 6 per fold)
+  gamma 2: 1.058 ± 0.032
+  gamma 4: 0.934 ± 0.054
+  gamma 8: 0.697 ± 0.078

@@ -115,18 +115,18 @@ The speculative check draws 60,000 samples three times, so expect it to take a m
 
 `notebooks/ai_scorer.ipynb` is the Colab notebook with its saved outputs: the scorer over all questions with four option shifts, conformal sets and coverage, the A.3 error on Qwen2.5-0.5B, and the A.4 checks on toy and real models. It needs a GPU, the data file on Google Drive and the repo cloned into `/content/project`.
 
-## Part D on Colab
+## Part D on Colab or Kaggle
 
-Every GPU run is a Colab notebook (T4). Each one embeds a snapshot of `src/`, checks the data hash, and caches its outputs in `My Drive/prjML/`, so a rerun after a disconnect continues where it stopped.
+Every GPU run is a notebook for a T4 on Colab or Kaggle (Accelerator GPU T4, Internet on). Each one embeds a snapshot of `src/`, checks the data hash, and caches its outputs in `My Drive/prjML/` (Colab) or the Output tab (Kaggle), so a rerun on Colab after a disconnect continues where it stopped. D.2 and D.4 ran on Kaggle on 2 December 2026; their executed copies are `notebooks/d2_contamination_kaggle_run.ipynb` and `notebooks/d4_deployment.ipynb`, and the results are in `results/d2_contamination.md` and `results/d4_deployment.md`.
 
 | Notebook | Part | Time | Report on Drive |
 |---|---|---|---|
 | `vnhsge_three_models.ipynb` | D.1 difficulty, D.3, D.5 | ~75 min | `prjML/vnhsge/vnhsge_report_3models.txt` |
-| `d2_contamination.ipynb` | D.2: Daily Oracle before/after the cutoff, option permutations (from the D.3 caches), 300 paraphrased stems | ~45 min | `prjML/d2/d2_report.txt` |
-| `d4_deployment.ipynb` | D.4: FP16 / bitsandbytes INT8, NF4 / A.3 INT8, INT4 on 3,000 questions; speculative decoding (3B-Instruct target, 0.5B-Instruct draft) on 30 Mathematics questions | ~80 min | `prjML/d4/d4_report.txt` |
+| `d2_contamination.ipynb` | D.2: Daily Oracle before/after the cutoff, option permutations (from the D.3 caches), 300 paraphrased stems | ~30 min | `prjML/d2/d2_report.txt` |
+| `d4_deployment.ipynb` | D.4: FP16 / bitsandbytes INT8, NF4 / A.3 INT8, INT4 on 3,000 questions; speculative decoding (3B-Instruct target, 0.5B-Instruct draft) on 30 Mathematics questions | ~60 min | `prjML/d4/d4_report.txt` |
 
 The analysis helpers they use (McNemar, ECE, paraphrase checks, the B.3 yield and its inverse) are in `analysis.py`: `uv run python -m machinelearningproject.analysis` runs its self-test.
 
 ## Reproduce everything
 
-`bash reproduce.sh` downloads the pinned data, rebuilds the three JSONL files, prints their hashes and runs every self-test on the CPU. At the end it prints the order of the Colab notebooks. The report builds with `cd report && pdflatex main.tex && pdflatex main.tex`.
+`bash reproduce.sh` downloads the pinned data, rebuilds the three JSONL files, prints their hashes and runs every self-test on the CPU. At the end it prints the order of the Colab notebooks. `uv run python -m machinelearningproject.five_folds` turns the saved score caches into the mean ± SD over 5 folds that the assignment asks for (`results/five_folds.txt`). The report builds with `cd report && pdflatex main.tex && pdflatex main.tex`.
