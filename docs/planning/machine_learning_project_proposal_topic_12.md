@@ -52,7 +52,7 @@ Group 4 has three members, and each one must be able to explain every proof and 
 | Member | Student ID | Proposed lead role |
 | --- | --- | --- |
 | Trần Xuân Tuấn (leader) | 232631064 | Data pipeline: collection, parsing, cleaning, datasheet, contamination control (Part D.1–D.2); tiny Transformer test bed (target and draft models, KV cache) |
-| Trần Xuân Bằng | to be added | Evaluation and statistics: choice-scoring framework, conformal prediction, McNemar and confidence intervals (A.1–A.2, B.1, B.6, D.3) |
+| Trần Xuân Bằng | 232630974 | Evaluation and statistics: choice-scoring framework, conformal prediction, McNemar and confidence intervals (A.1–A.2, B.1, B.6, D.3) |
 | Phạm Việt Tùng | 232631065 | Efficiency: quantization and speculative decoding, latency and memory measurements (A.3–A.4, B.2–B.5, D.4) |
 
 Shared work: Part C exercises, the LaTeX report, and the final uncertainty analysis (D.5). Every proof and every module gets a review from a second member before it is merged, so that all three can defend it.

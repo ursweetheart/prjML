@@ -1,0 +1,131 @@
+data vnhsge.jsonl sha256 e9faba66b8094063..., 15827 records (calibration 7909, test 7918)
+  Qwen/Qwen2.5-0.5B: device Tesla T4, scoring 8.8 min, peak GPU not recorded
+  Qwen/Qwen2.5-1.5B: device Tesla T4, scoring 27.8 min, peak GPU 3.62 GiB
+  Qwen/Qwen2.5-3B: device Tesla T4, scoring 54.5 min, peak GPU 6.78 GiB
+
+== D.3 accuracy (shift-average probabilities, 95% normal CI) and per shift
+  0.5B  acc 0.4076 ± 0.0077   shifts 0..3: 0.3661 0.3644 0.3586 0.3570
+  1.5B  acc 0.5062 ± 0.0078   shifts 0..3: 0.4760 0.4710 0.4725 0.4710
+  3B    acc 0.5874 ± 0.0077   shifts 0..3: 0.5528 0.5463 0.5424 0.5452
+== D.3 accuracy per subject (n, then one column per model)
+  Biology n 1845           0.5B 0.3062  1.5B 0.4049  3B 0.4867
+  Chemistry n 1945         0.5B 0.3116  1.5B 0.3923  3B 0.4792
+  CivicEducation n 1879    0.5B 0.5482  1.5B 0.6626  3B 0.7227
+  English n 2491           0.5B 0.5697  1.5B 0.7122  3B 0.7884
+  Geography n 1824         0.5B 0.3580  1.5B 0.4923  3B 0.5493
+  History n 1971           0.5B 0.4176  1.5B 0.5388  3B 0.6078
+  Mathematics n 2030       0.5B 0.3507  1.5B 0.3956  3B 0.5025
+  Physics n 1842           0.5B 0.3491  1.5B 0.3909  3B 0.5016
+== D.3 accuracy per exam type
+  illustrative n 1593      0.5B 0.4206  1.5B 0.5556  3B 0.6334
+  official n 1396          0.5B 0.4649  1.5B 0.5659  3B 0.6640
+  practice n 12838         0.5B 0.3998  1.5B 0.4936  3B 0.5733
+
+== D.3 McNemar, exact binomial, shift-average predictions, all 15827 questions
+  0.5B vs 1.5B: n10 1834 (only 0.5B right)  n01 3395 (only 1.5B right)  p 8.92e-105
+  0.5B vs 3B: n10 1519 (only 0.5B right)  n01 4364 (only 3B right)  p 8.11e-314
+  1.5B vs 3B: n10 1359 (only 1.5B right)  n01 2643 (only 3B right)  p 4.8e-93
+
+== D.3 conformal on shift-average probabilities, official calibration/test split
+  0.5B  alpha 0.1  lac_scores q 0.785 coverage 0.9009 size 3.111 empty 0.000
+  0.5B  alpha 0.1  aps_scores q 0.870 coverage 0.8939 size 3.231 empty 0.000
+  0.5B  alpha 0.05 lac_scores q 0.811 coverage 0.9519 size 3.410 empty 0.000
+  0.5B  alpha 0.05 aps_scores q 0.932 coverage 0.9481 size 3.581 empty 0.000
+  1.5B  alpha 0.1  lac_scores q 0.817 coverage 0.8996 size 2.634 empty 0.000
+  1.5B  alpha 0.1  aps_scores q 0.882 coverage 0.8985 size 2.803 empty 0.003
+  1.5B  alpha 0.05 lac_scores q 0.859 coverage 0.9502 size 2.992 empty 0.000
+  1.5B  alpha 0.05 aps_scores q 0.939 coverage 0.9492 size 3.208 empty 0.001
+  3B    alpha 0.1  lac_scores q 0.811 coverage 0.8910 size 2.284 empty 0.000
+  3B    alpha 0.1  aps_scores q 0.856 coverage 0.8964 size 2.472 empty 0.008
+  3B    alpha 0.05 lac_scores q 0.855 coverage 0.9462 size 2.673 empty 0.000
+  3B    alpha 0.05 aps_scores q 0.923 coverage 0.9494 size 2.933 empty 0.001
+== D.3 five random 50/50 re-splits (seeds 0-4), plain score: mean (SD)
+  0.5B  alpha 0.1  coverage 0.8999 (0.0053)  size 3.106 (0.022)
+  0.5B  alpha 0.05 coverage 0.9518 (0.0048)  size 3.411 (0.022)
+  1.5B  alpha 0.1  coverage 0.9009 (0.0047)  size 2.631 (0.015)
+  1.5B  alpha 0.05 coverage 0.9511 (0.0012)  size 2.987 (0.010)
+  3B    alpha 0.1  coverage 0.8984 (0.0019)  size 2.299 (0.009)
+  3B    alpha 0.05 coverage 0.9504 (0.0030)  size 2.693 (0.014)
+== D.3 coverage / mean size per subject, alpha 0.1, plain, one threshold for all subjects
+  Biology n 923            0.5B 0.911 / 3.44  1.5B 0.881 / 3.01  3B 0.880 / 2.71
+  Chemistry n 973          0.5B 0.972 / 3.78  1.5B 0.953 / 3.36  3B 0.914 / 2.87
+  CivicEducation n 940     0.5B 0.839 / 2.32  1.5B 0.878 / 1.84  3B 0.881 / 1.62
+  English n 1246           0.5B 0.843 / 2.16  1.5B 0.929 / 1.89  3B 0.953 / 1.77
+  Geography n 913          0.5B 0.882 / 3.19  1.5B 0.858 / 2.59  3B 0.854 / 2.23
+  History n 986            0.5B 0.820 / 2.62  1.5B 0.842 / 2.20  3B 0.842 / 1.94
+  Mathematics n 1016       0.5B 0.995 / 3.93  1.5B 0.930 / 3.25  3B 0.882 / 2.55
+  Physics n 921            0.5B 0.958 / 3.71  1.5B 0.914 / 3.13  3B 0.904 / 2.74
+== D.3 coverage / mean size per subject, alpha 0.05, plain, one threshold for all subjects
+  Biology n 923            0.5B 0.966 / 3.74  1.5B 0.941 / 3.40  3B 0.948 / 3.20
+  Chemistry n 973          0.5B 0.996 / 3.93  1.5B 0.990 / 3.68  3B 0.974 / 3.33
+  CivicEducation n 940     0.5B 0.921 / 2.81  1.5B 0.928 / 2.16  3B 0.923 / 1.92
+  English n 1246           0.5B 0.893 / 2.48  1.5B 0.950 / 2.06  3B 0.971 / 1.93
+  Geography n 913          0.5B 0.961 / 3.56  1.5B 0.930 / 3.05  3B 0.921 / 2.69
+  History n 986            0.5B 0.906 / 3.13  1.5B 0.908 / 2.64  3B 0.908 / 2.32
+  Mathematics n 1016       0.5B 0.999 / 3.99  1.5B 0.987 / 3.68  3B 0.959 / 3.02
+  Physics n 921            0.5B 0.990 / 3.91  1.5B 0.965 / 3.53  3B 0.957 / 3.19
+
+== D.5 uncertainty: mean set size (alpha 0.1, plain, official test split) and accuracy, per group
+  subject Biology n 923        0.5B size 3.44 acc 0.293  1.5B size 3.01 acc 0.401  3B size 2.71 acc 0.481
+  subject Chemistry n 973      0.5B size 3.78 acc 0.307  1.5B size 3.36 acc 0.381  3B size 2.87 acc 0.478
+  subject CivicEducation n 940 0.5B size 2.32 acc 0.545  1.5B size 1.84 acc 0.661  3B size 1.62 acc 0.721
+  subject English n 1246       0.5B size 2.16 acc 0.559  1.5B size 1.89 acc 0.711  3B size 1.77 acc 0.788
+  subject Geography n 913      0.5B size 3.19 acc 0.347  1.5B size 2.59 acc 0.481  3B size 2.23 acc 0.551
+  subject History n 986        0.5B size 2.62 acc 0.419  1.5B size 2.20 acc 0.529  3B size 1.94 acc 0.594
+  subject Mathematics n 1016   0.5B size 3.93 acc 0.352  1.5B size 3.25 acc 0.401  3B size 2.55 acc 0.503
+  subject Physics n 921        0.5B size 3.71 acc 0.351  1.5B size 3.13 acc 0.390  3B size 2.74 acc 0.508
+  exam illustrative n 798      0.5B size 3.10 acc 0.420  1.5B size 2.52 acc 0.556  3B size 2.17 acc 0.622
+  exam official n 699          0.5B size 3.19 acc 0.458  1.5B size 2.57 acc 0.568  3B size 2.08 acc 0.660
+  exam practice n 6421         0.5B size 3.10 acc 0.395  1.5B size 2.66 acc 0.488  3B size 2.32 acc 0.573
+  formula yes n 2728           0.5B size 3.85 acc 0.321  1.5B size 3.36 acc 0.368  3B size 2.84 acc 0.473
+  formula no n 5190            0.5B size 2.72 acc 0.446  1.5B size 2.25 acc 0.572  3B size 1.99 acc 0.645
+  negated yes n 238            0.5B size 3.12 acc 0.437  1.5B size 2.54 acc 0.563  3B size 2.20 acc 0.618
+  negated no n 7680            0.5B size 3.11 acc 0.402  1.5B size 2.64 acc 0.500  3B size 2.29 acc 0.585
+== D.5 question-type tags per subject (heuristic; counts over all records): formula / negated
+  Biology            848 /  114
+  Chemistry         1565 /   77
+  CivicEducation       1 /   30
+  English             31 /   75
+  Geography            0 /   54
+  History              0 /   81
+  Mathematics       1652 /   11
+  Physics           1319 /   47
+
+== D.5 abstention rule, fixed in advance: answer only when the alpha 0.1 plain set is a singleton
+   (test split; baseline = same number of questions with the largest max-probability)
+  0.5B  answer rate 0.091  acc answered 0.7981  baseline 0.8162  acc all 0.4028
+  1.5B  answer rate 0.212  acc answered 0.8711  baseline 0.8765  acc all 0.5020
+  3B    answer rate 0.298  acc answered 0.8886  baseline 0.8979  acc all 0.5856
+== D.5 sensitivity grid (description only, nothing is chosen from it): answer rate / acc answered / baseline
+  0.5B  alpha 0.2  k 1: 0.152 / 0.6975 / 0.7417
+  0.5B  alpha 0.2  k 2: 0.489 / 0.4992 / 0.5111
+  0.5B  alpha 0.1  k 1: 0.091 / 0.7981 / 0.8162
+  0.5B  alpha 0.1  k 2: 0.288 / 0.5962 / 0.6107
+  0.5B  alpha 0.05 k 1: 0.059 / 0.8514 / 0.8620
+  0.5B  alpha 0.05 k 2: 0.179 / 0.6780 / 0.7027
+  1.5B  alpha 0.2  k 1: 0.290 / 0.8087 / 0.8161
+  1.5B  alpha 0.2  k 2: 0.674 / 0.5989 / 0.6045
+  1.5B  alpha 0.1  k 1: 0.212 / 0.8711 / 0.8765
+  1.5B  alpha 0.1  k 2: 0.461 / 0.6965 / 0.7072
+  1.5B  alpha 0.05 k 1: 0.156 / 0.9188 / 0.9156
+  1.5B  alpha 0.05 k 2: 0.332 / 0.7677 / 0.7841
+  3B    alpha 0.2  k 1: 0.415 / 0.8070 / 0.8335
+  3B    alpha 0.2  k 2: 0.844 / 0.6328 / 0.6334
+  3B    alpha 0.1  k 1: 0.298 / 0.8886 / 0.8979
+  3B    alpha 0.1  k 2: 0.589 / 0.7350 / 0.7402
+  3B    alpha 0.05 k 1: 0.228 / 0.9312 / 0.9318
+  3B    alpha 0.05 k 2: 0.442 / 0.8033 / 0.8210
+
+== D.1 empirical difficulty: share correct over 3 models x 4 shifts (easy >= 0.75, hard <= 0.25)
+  easy     3693 (0.233)
+  medium   6586 (0.416)
+  hard     5548 (0.351)
+== D.1 difficulty per subject: easy / medium / hard
+  Biology          0.118 / 0.436 / 0.446
+  Chemistry        0.078 / 0.464 / 0.458
+  CivicEducation   0.462 / 0.318 / 0.220
+  English          0.518 / 0.283 / 0.199
+  Geography        0.201 / 0.428 / 0.371
+  History          0.286 / 0.393 / 0.321
+  Mathematics      0.036 / 0.544 / 0.420
+  Physics          0.087 / 0.497 / 0.416

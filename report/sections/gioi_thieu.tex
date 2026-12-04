@@ -1,0 +1,76 @@
+% !TeX root = ../main.tex
+% Chương 1: giới thiệu.
+
+\section{Giới thiệu}
+\label{sec:gioi-thieu}
+
+\subsection{Bối cảnh và mục tiêu}
+
+Mô hình ngôn ngữ ngày càng được dùng để trả lời câu hỏi thi. Tuy vậy, một con số độ chính xác chưa đủ để tin vào nó. Còn ba câu hỏi:
+\begin{enumerate}
+  \item Mỗi câu trả lời đáng tin đến mức nào? Có bảo đảm định lượng nào không?
+  \item Độ chính xác đo được là hiểu biết thật, hay là học thuộc đề có sẵn trên mạng?
+  \item Khi phải chạy trên phần cứng hạn chế, lượng tử hóa và speculative decoding làm mất gì và được gì?
+\end{enumerate}
+Đề tài 12 \cite{debai} kết hợp hai nhóm phương pháp để trả lời ba câu hỏi đó trên đề thi trắc nghiệm tiếng Việt:
+\begin{itemize}
+  \item định lượng bất định có bảo đảm độ phủ: conformal prediction, khoảng tin cậy và kiểm định McNemar;
+  \item suy luận hiệu quả: lượng tử hóa trọng số và speculative decoding.
+\end{itemize}
+
+\subsection{Phạm vi, đầu vào và đầu ra}
+
+\paragraph{Đầu vào.} Một câu hỏi trắc nghiệm tiếng Việt có bốn phương án A--D. Câu lấy từ đề thi tốt nghiệp THPT quốc gia (bộ VNHSGE, 8 môn) và chỉ gồm văn bản; công thức được giữ ở dạng LaTeX.
+
+\paragraph{Đầu ra.} Với mỗi câu, hệ thống trả về:
+\begin{itemize}
+  \item xác suất của bốn phương án và đáp án được chọn;
+  \item một \emph{tập dự đoán} chứa đáp án đúng với xác suất ít nhất $1-\alpha$ (với $\alpha = 0{,}1$ hoặc $0{,}05$);
+  \item quyết định trả lời hay từ chối, dựa trên cỡ của tập dự đoán.
+\end{itemize}
+
+\paragraph{Mô hình và phần cứng.} Ba mô hình mã nguồn mở Qwen2.5 cỡ 0.5B, 1.5B và 3B, dùng bản base và chấm zero-shot, không tinh chỉnh. Mọi thí nghiệm GPU chạy trên Tesla T4 16 GB của Colab hoặc Kaggle.
+
+\paragraph{Ngoài phạm vi.}
+\begin{itemize}
+  \item Câu có hình: mô hình chỉ đọc văn bản.
+  \item Môn Ngữ văn: là bài tự luận.
+  \item Huấn luyện hoặc tinh chỉnh mô hình.
+\end{itemize}
+Hệ thống dùng để \emph{đánh giá} mô hình, không dùng để làm bài thi thay thí sinh.
+
+\subsection{Phương pháp nghiên cứu}
+
+\paragraph{Kiểm chứng phương pháp (Phần A).} Nhóm tự cài đặt bốn mô-đun bằng PyTorch. Mỗi mô-đun có self-test và được đối chiếu với một chuẩn bên ngoài:
+\begin{itemize}
+  \item bộ chấm trắc nghiệm: so với \texttt{lm-eval} \cite{lmeval};
+  \item conformal và APS: so với độ phủ lý thuyết;
+  \item bộ lượng tử: so với công thức $\Delta^2/12$;
+  \item speculative decoding: so với phân phối chính xác của target model bằng kiểm định $\chi^2$.
+\end{itemize}
+
+\paragraph{Cơ sở lý thuyết (Phần B, C).} Sáu chứng minh giải thích vì sao các phương án trên đúng. Bốn bài tính cụ thể dùng lại các công thức đã chứng minh.
+
+\paragraph{Áp dụng (Phần D).} Các mô-đun của Phần A được dùng trực tiếp, không viết lại, để:
+\begin{itemize}
+  \item chuẩn hóa 15.827 câu hỏi;
+  \item kiểm soát nhiễm dữ liệu;
+  \item đánh giá ba mô hình có bảo đảm thống kê;
+  \item so sánh các mức lượng tử và tốc độ speculative decoding;
+  \item đề xuất luật từ chối trả lời.
+\end{itemize}
+Mỗi con số trong báo cáo truy được về một tệp trong thư mục \texttt{results/} của kho mã.
+
+\subsection{Cấu trúc báo cáo và phân công}
+
+Chương~\ref{sec:phan-a} trình bày phương pháp và cài đặt. Chương~\ref{sec:phan-b} chứng minh sáu kết quả lý thuyết, và Chương~\ref{sec:phan-c} giải bốn bài tập dựa trên chúng. Chương~\ref{sec:phan-d} áp dụng tất cả lên đề thi tiếng Việt. Chương~\ref{sec:tai-lap} nêu cách tái lập, các vấn đề đạo đức và giới hạn của đề tài; Chương~\ref{sec:ket-luan} kết luận. Báo cáo dùng logarit tự nhiên và dấu phẩy thập phân, và phân biệt rõ số liệu minh họa với số liệu thực nghiệm.
+
+\begin{table}[h]\centering\small
+\caption{Phân công trong nhóm. Mọi phần đều được một thành viên khác rà lại.}\label{tab:phan-cong}
+\begin{tabular}{p{3.6cm}p{11cm}}\toprule
+Thành viên & Phụ trách \\\midrule
+Trần Xuân Tuấn (nhóm trưởng) & Dữ liệu và kiểm soát nhiễm (D.1, D.2); B.5, C.1, C.3; tổng hợp báo cáo và kho mã. \\
+Trần Xuân Bằng & Chấm trắc nghiệm và thống kê: A.1, A.2, B.1, B.6, C.4; đánh giá có bảo đảm và luật từ chối (D.3, D.5, cùng Tuấn). \\
+Phạm Việt Tùng & Hiệu quả suy luận: lượng tử hóa và speculative decoding (A.3, A.4, B.2--B.4, C.2); triển khai và đo đạc (D.4). \\\bottomrule
+\end{tabular}
+\end{table}

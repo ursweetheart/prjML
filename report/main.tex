@@ -1,0 +1,222 @@
+% Báo cáo cuối kỳ, Đề tài 12. Biên dịch: pdflatex main.tex (hai lần, để có mục lục và tham chiếu).
+\documentclass[11pt,a4paper]{article}
+\usepackage[T5]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{tgtermes}   % TeX Gyre Termes (kiểu Times), có đủ dấu tiếng Việt
+\usepackage[vietnamese]{babel}
+\usepackage{microtype}
+\usepackage[margin=2.5cm,headheight=14pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs,longtable}
+\usepackage{xcolor}
+\usepackage{graphicx}
+\usepackage{eso-pic}
+\usepackage{fancyhdr}
+\usepackage[hidelinks]{hyperref}
+
+\newtheorem{dinhly}{Định lý}[section]
+\newtheorem{bode}[dinhly]{Bổ đề}
+\theoremstyle{remark}
+\newtheorem*{nhanxet}{Nhận xét}
+\setcounter{secnumdepth}{2}
+\setcounter{tocdepth}{2}
+
+% Đầu đề mục kiểu "Chương 2. Phần A — ..."; mục con giữ số 2.1, 2.2, ...
+\makeatletter
+\renewcommand\@seccntformat[1]{\csname format@#1\endcsname}
+\newcommand\format@section{Chương~\thesection.\enspace}
+\newcommand\format@subsection{\thesubsection\quad}
+\newcommand\format@subsubsection{\thesubsubsection\quad}
+\makeatother
+
+% Đầu trang và chân trang như mẫu báo cáo cuối kỳ.
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small Đề tài 12 — Báo cáo cuối kỳ}
+\fancyhead[R]{\small Machine Learning}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\fancypagestyle{plain}{\fancyhf{}\fancyhead[L]{\small Đề tài 12 — Báo cáo cuối kỳ}\fancyhead[R]{\small Machine Learning}\fancyfoot[C]{\thepage}}
+
+\hypersetup{pdftitle={Đề tài 12 — Đánh giá có bảo đảm thống kê, lượng tử hóa và suy luận hiệu quả cho mô hình ngôn ngữ}}
+
+\newcommand{\chuong}{\clearpage}   % mỗi chương bắt đầu trang mới
+
+\begin{document}
+
+%==================================================================================================
+% Trang bìa: khung viền đôi có dấu ở bốn góc, logo trường.
+\newcommand{\gocbia}[6]{% #1,#2: đỉnh góc (mm); #3,#4: hướng vào trong; #5,#6: vị trí ngôi sao
+  \put(#1,#2){\line(#3,0){10}}\put(#1,#2){\line(0,#4){10}}%
+  \put(#1,#2){\makebox(0,0){\scriptsize$\blacklozenge$}}%
+  \put(#5,#6){\makebox(0,0){\tiny$\star$}}}
+\AddToShipoutPictureFG*{%
+  \setlength{\unitlength}{1mm}\linethickness{0.5pt}\setlength{\fboxrule}{0.5pt}%
+  \put(14,14){\framebox(182,269){}}%
+  \put(16,16){\framebox(178,265){}}%
+  \gocbia{21}{276}{1}{-1}{24}{273}\gocbia{189}{276}{-1}{-1}{186}{273}%
+  \gocbia{21}{21}{1}{1}{24}{24}\gocbia{189}{21}{-1}{1}{186}{24}}
+\begin{titlepage}
+\centering
+\vspace*{0.4cm}
+{\bfseries\large TRƯỜNG ĐẠI HỌC GIAO THÔNG VẬN TẢI}\\[8pt]
+{\bfseries KHOA ĐÀO TẠO QUỐC TẾ}\\[14pt]
+\rule{4cm}{0.5pt}
+
+\vspace{0.9cm}
+\includegraphics[width=3.6cm]{figures/utc_logo.png}
+
+\vspace{1.8cm}
+{\bfseries\Large BÁO CÁO BÀI TẬP LỚN}\\[8pt]
+{\large Học phần: Machine Learning}
+
+\vspace{1cm}
+{\bfseries\large ĐỀ TÀI 12}
+
+\vspace{0.7cm}
+{\bfseries\LARGE ĐÁNH GIÁ CÓ BẢO ĐẢM THỐNG KÊ,\\[6pt] LƯỢNG TỬ HÓA VÀ SUY LUẬN HIỆU QUẢ\\[6pt] CHO MÔ HÌNH NGÔN NGỮ}\\[16pt]
+{\itshape Ứng dụng: Đánh giá và triển khai mô hình ngôn ngữ trên đề thi trắc nghiệm tiếng Việt}
+
+\vfill
+\begin{minipage}{0.74\textwidth}
+\large
+\textbf{Giảng viên:} TS. Phạm Văn Khánh\\[2pt]
+\textbf{Nhóm:} 4 -- Lớp QT02\\[2pt]
+\textbf{Mã nguồn:} \url{https://github.com/ursweetheart/prjML}\\[12pt]
+\begin{tabular*}{\linewidth}{@{}l@{\extracolsep{\fill}}r@{}}
+\textbf{Sinh viên thực hiện} & \textbf{Mã sinh viên} \\[1pt]\hline
+\rule{0pt}{14pt}Trần Xuân Tuấn (nhóm trưởng) & 232631064 \\
+Trần Xuân Bằng & 232630974 \\
+Phạm Việt Tùng & 232631065 \\
+\end{tabular*}
+\end{minipage}
+
+\vspace{1.6cm}
+{\large Hà Nội, năm 2026}
+\vspace*{0.3cm}
+\end{titlepage}
+
+%==================================================================================================
+% Phần đầu: đánh số trang La Mã
+\pagenumbering{roman}
+
+\section*{Lời cảm ơn}
+\addcontentsline{toc}{section}{Lời cảm ơn}
+
+Nhóm xin trân trọng cảm ơn TS. Phạm Văn Khánh, giảng viên phụ trách học phần Machine Learning. Kiến thức của học phần là nền tảng để nhóm tìm hiểu các phương pháp định lượng bất định có bảo đảm và suy luận hiệu quả, rồi vận dụng chúng vào việc đánh giá mô hình ngôn ngữ trên đề thi tiếng Việt.
+
+Nhóm xin cảm ơn Khoa Đào tạo Quốc tế, Trường Đại học Giao thông Vận tải, đã tạo điều kiện học tập để nhóm thực hiện đề tài này. Nhóm cũng cảm ơn các tác giả của bộ dữ liệu VNHSGE, MMLU, Daily Oracle và của họ mô hình Qwen2.5 đã công bố công trình cho cộng đồng.
+
+\chuong
+\section*{Tóm tắt}
+\addcontentsline{toc}{section}{Tóm tắt}
+
+Báo cáo xây dựng một bộ công cụ đánh giá mô hình ngôn ngữ trên đề thi trắc nghiệm, có bảo đảm thống kê, và áp dụng nó cho đề thi tốt nghiệp THPT của Việt Nam. Nhóm tự cài đặt bốn thành phần:
+\begin{itemize}
+  \item chấm theo log-xác suất của chữ cái đáp án, có hoán vị phương án để đo thiên vị vị trí;
+  \item split conformal prediction (cùng biến thể APS), trả về tập đáp án có độ phủ bảo đảm;
+  \item lượng tử hóa trọng số theo nhóm ở 8 và 4 bit;
+  \item speculative decoding với draft model nhỏ.
+\end{itemize}
+Sáu chứng minh giải thích cơ sở của các phương pháp này: độ phủ của conformal, tính bảo toàn phân phối của speculative decoding, số token kỳ vọng mỗi lượt, sai số lượng tử, dung lượng KV cache và kiểm định McNemar. Bốn bài tính dùng lại các kết quả đó.
+
+\paragraph{Độ chính xác.} Trên 15.827 câu VNHSGE, ba mô hình Qwen2.5 (0.5B, 1.5B, 3B) đạt độ chính xác $0{,}408 \pm 0{,}009$, $0{,}506 \pm 0{,}014$ và $0{,}587 \pm 0{,}010$ (trung bình $\pm$ độ lệch chuẩn qua 5 fold). Ba mô hình khác nhau có ý nghĩa theo McNemar.
+
+\paragraph{Tập dự đoán và luật từ chối.}
+\begin{itemize}
+  \item Ở $\alpha = 0{,}1$, tập dự đoán đạt độ phủ trung bình $0{,}898$--$0{,}901$ qua năm lần chia dữ liệu, với cỡ tập trung bình $3{,}1$, $2{,}6$ và $2{,}3$ phương án.
+  \item Độ phủ không được bảo đảm theo từng môn: Lịch sử chỉ đạt $0{,}82$--$0{,}84$.
+  \item Luật ``chỉ trả lời khi tập có một phương án'' nâng độ chính xác trên các câu được trả lời lên $0{,}80$--$0{,}89$, nhưng không tốt hơn cách chọn câu theo độ tin cậy.
+\end{itemize}
+
+\paragraph{Nhiễm dữ liệu.} Ba phép kiểm nhiễm không thấy dấu hiệu học thuộc: so câu trước và sau cutoff dữ liệu, hoán vị phương án, và diễn đạt lại câu hỏi.
+
+\paragraph{Triển khai.}
+\begin{itemize}
+  \item INT8 giữ nguyên độ chính xác với gần nửa bộ nhớ; NF4 mất $2$--$3$ điểm phần trăm.
+  \item Trên T4, speculative decoding chỉ nhanh hơn tối đa $6\%$. Đây đúng là con số mà công thức của C.3 dự đoán khi draft model tốn $0{,}66$ lần chi phí của target model.
+\end{itemize}
+
+\medskip\noindent\textbf{Từ khóa:} conformal prediction, McNemar, lượng tử hóa, speculative decoding, nhiễm dữ liệu, đề thi trắc nghiệm tiếng Việt.
+
+\chuong
+{\small\tableofcontents}
+
+\chuong
+\section*{Bảng thuật ngữ}
+\addcontentsline{toc}{section}{Bảng thuật ngữ}
+
+\newcommand{\tn}[2]{\textbf{#1}\newline{\small\itshape #2}}
+{\small\renewcommand{\arraystretch}{1.25}
+\begin{longtable}{@{}p{4.3cm}p{11.2cm}@{}}
+\toprule
+Thuật ngữ & Ý nghĩa và cách dùng trong đề tài \\\midrule
+\endhead
+\tn{LLM}{Large Language Model} & Mô hình ngôn ngữ lớn. Đề tài dùng Qwen2.5 cỡ 0.5B, 1.5B, 3B (bản base) để chấm, không tinh chỉnh. \\
+\tn{Log-xác suất, logit}{Log-probability, logit} & Điểm của mô hình cho token kế tiếp. A.1 chỉ lấy logit của bốn chữ cái A--D rồi chuẩn hóa thành $\hat p(y \mid x)$. \\
+\tn{Thiên vị vị trí}{Position bias} & Xu hướng chọn một chữ cái bất kể nội dung. Đo bằng bốn phép dịch vòng phương án (A.1). \\
+\tn{Conformal prediction}{Split conformal} & Dùng tập calibration để chọn ngưỡng $\hat q$, rồi trả về tập dự đoán chứa đáp án đúng với xác suất ít nhất $1-\alpha$ (A.2, B.1). \\
+\tn{Nonconformity score, LAC}{Điểm không phù hợp} & $s(x,y) = 1 - \hat p(y\mid x)$: điểm càng lớn, đáp án $y$ càng ``lạ'' với mô hình. \\
+\tn{APS}{Adaptive Prediction Sets} & Điểm bằng tổng xác suất các phương án đứng trước $y$, cộng phần ngẫu nhiên; câu khó cho tập lớn hơn. \\
+\tn{Độ phủ biên}{Marginal coverage} & Xác suất tập chứa đáp án đúng, lấy trung bình trên mọi câu và mọi cách chia; không bảo đảm cho từng môn. \\
+\tn{Hoán đổi được}{Exchangeable} & Phân phối chung không đổi khi hoán vị thứ tự các mẫu. Là giả thiết duy nhất của B.1. \\
+\tn{Tập calibration, tập kiểm tra}{Calibration set, test set} & Hai nửa ngẫu nhiên của dữ liệu: nửa đầu chỉ để tính $\hat q$, nửa sau chỉ để đánh giá. \\
+\tn{Lượng tử hóa theo nhóm}{Group-wise quantization} & Mỗi nhóm 64 trọng số có bước $\Delta$ riêng; INT8/INT4 là 8/4 bit; đối xứng hoặc bất đối xứng (có zero-point). \\
+\tn{NF4, LLM.int8}{4-bit NormalFloat} & Hai cách lượng tử của thư viện \texttt{bitsandbytes} dùng để so ở D.4: NF4 đặt 16 mức theo phân vị phân phối chuẩn; LLM.int8 giữ cột outlier ở FP16. \\
+\tn{Speculative decoding}{Giải mã suy đoán} & Draft model (mô hình nhỏ) đề xuất $\gamma$ token, target model (mô hình lớn) kiểm cả $\gamma$ token trong một lần gọi; $a$ là tỉ lệ chấp nhận (A.4, B.2, B.3). \\
+\tn{$d_{\mathrm{TV}}$}{Total variation distance} & $\tfrac12\sum_x |p(x)-q(x)|$. Xác suất chấp nhận draft token bằng $1 - d_{\mathrm{TV}}(p,q)$. \\
+\tn{KV cache}{Key--value cache} & Bộ nhớ lưu khóa và giá trị của các token đã xử lý để không tính lại (B.5, C.1). \\
+\tn{MHA, GQA, MQA}{Multi-head / grouped-query / multi-query attention} & Số cặp khóa--giá trị $n_{\mathrm{kv}}$ bằng số đầu, bằng số nhóm, hoặc bằng 1; GQA giảm KV cache $n_{\mathrm{head}}/n_{\mathrm{kv}}$ lần. \\
+\tn{Kiểm định McNemar}{McNemar test} & Kiểm định theo cặp trên các câu hai mô hình bất đồng; $n_{10} \mid n_{10}+n_{01} \sim \mathrm{Bin}(\cdot, \tfrac12)$ dưới $H_0$ (B.6). \\
+\tn{ECE}{Expected Calibration Error} & Sai lệch trung bình giữa độ tin cậy và độ chính xác, chia 15 bin (D.4). \\
+\tn{Nhiễm dữ liệu, cutoff}{Data contamination, training cutoff} & Câu thi đã có trong dữ liệu huấn luyện; cutoff là mốc thời gian cuối của dữ liệu đó (D.2). \\
+\tn{Fold}{} & Một trong 5 phần rời nhau, cỡ gần bằng nhau, của tập câu hỏi. Kết quả được báo dạng trung bình $\pm$ độ lệch chuẩn qua 5 fold (Chương~\ref{sec:tai-lap}). \\
+\tn{Mondrian conformal}{} & Tính ngưỡng riêng cho từng nhóm (môn) để có bảo đảm theo nhóm; hướng mở rộng. \\
+\bottomrule
+\end{longtable}
+}
+
+%==================================================================================================
+% Nội dung chính: đánh số trang Ả Rập
+\chuong
+\pagenumbering{arabic}
+
+\input{sections/gioi_thieu}
+\chuong
+\input{sections/phan_a}
+\chuong
+\input{sections/phan_b}
+\chuong
+\input{sections/phan_c}
+\chuong
+\input{sections/phan_d}
+\chuong
+\input{sections/tong_ket}
+
+\chuong
+\input{sections/phu_luc}
+
+\chuong
+\begin{thebibliography}{99}
+\addcontentsline{toc}{section}{Tài liệu tham khảo}
+\bibitem{debai} Phạm Văn Khánh. \emph{Danh mục 20 bài tập lớn: Học máy cơ bản, mô hình ngôn ngữ lớn, học tăng cường và tích hợp}. Bản ngày 12/11/2026, 46 trang; Đề tài 12.
+\bibitem{vnhsge} X.-Q. Dao và cộng sự. \emph{VNHSGE: VietNamese High School Graduation Examination Dataset for Large Language Models}. arXiv:2305.12199, 2023.
+\bibitem{mmlu} D. Hendrycks và cộng sự. \emph{Measuring Massive Multitask Language Understanding}. ICLR, 2021.
+\bibitem{dailyoracle} H. Dai, R. Teehan, M. Ren. \emph{Are LLMs Prescient? A Continuous Evaluation using Daily News as the Oracle}. ICML, 2025.
+\bibitem{qwen25} Qwen Team. \emph{Qwen2.5 Technical Report}. arXiv:2412.15115, 2024.
+\bibitem{vovk} V. Vovk, A. Gammerman, G. Shafer. \emph{Algorithmic Learning in a Random World}. Springer, 2005.
+\bibitem{angelopoulos} A. N. Angelopoulos, S. Bates. \emph{A Gentle Introduction to Conformal Prediction and Distribution-Free Uncertainty Quantification}. arXiv:2107.07511, 2021.
+\bibitem{aps} Y. Romano, M. Sesia, E. Candès. \emph{Classification with Valid and Adaptive Coverage}. NeurIPS, 2020.
+\bibitem{leviathan} Y. Leviathan, M. Kalman, Y. Matias. \emph{Fast Inference from Transformers via Speculative Decoding}. ICML, 2023.
+\bibitem{chen} C. Chen và cộng sự. \emph{Accelerating Large Language Model Decoding with Speculative Sampling}. arXiv:2302.01318, 2023.
+\bibitem{llmint8} T. Dettmers và cộng sự. \emph{LLM.int8(): 8-bit Matrix Multiplication for Transformers at Scale}. NeurIPS, 2022.
+\bibitem{qlora} T. Dettmers và cộng sự. \emph{QLoRA: Efficient Finetuning of Quantized LLMs}. NeurIPS, 2023.
+\bibitem{gqa} J. Ainslie và cộng sự. \emph{GQA: Training Generalized Multi-Query Transformer Models from Multi-Head Checkpoints}. EMNLP, 2023.
+\bibitem{mcnemar} Q. McNemar. \emph{Note on the sampling error of the difference between correlated proportions or percentages}. Psychometrika 12(2), 1947.
+\bibitem{guo} C. Guo, G. Pleiss, Y. Sun, K. Q. Weinberger. \emph{On Calibration of Modern Neural Networks}. ICML, 2017.
+\bibitem{datasheets} T. Gebru và cộng sự. \emph{Datasheets for Datasets}. Communications of the ACM 64(12), 2021.
+\bibitem{modelcards} M. Mitchell và cộng sự. \emph{Model Cards for Model Reporting}. FAT*, 2019.
+\bibitem{lmeval} L. Gao và cộng sự. \emph{A framework for few-shot language model evaluation} (lm-evaluation-harness). Zenodo, 2023.
+\end{thebibliography}
+
+\end{document}

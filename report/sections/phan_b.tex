@@ -4,7 +4,7 @@
 
 \providecommand{\buoc}[2]{\par\medskip\noindent\textbf{Bước #1: #2.}\ }
 
-\section{Chứng minh lý thuyết}
+\section{Phần B — Chứng minh lý thuyết}
 \label{sec:phan-b}
 
 Ký hiệu chung trong phần này:
@@ -16,7 +16,7 @@ Ký hiệu chung trong phần này:
 Mỗi mục được trình bày theo cùng một thứ tự: đề bài, ký hiệu và giả thiết, ý tưởng, các bước chứng minh, và cuối cùng là đối chiếu với kết quả thực nghiệm của dự án.
 
 %==================================================================================================
-\subsection*{B.1. Bảo đảm độ phủ của conformal prediction}
+\subsection{B.1. Bảo đảm độ phủ của conformal prediction}
 \label{sec:b1}
 
 \begin{quote}
@@ -130,11 +130,11 @@ Bước 2 (trường hợp $k > n$) cùng Bước 6 và 7 (trường hợp $k \l
 \end{nhanxet}
 
 %==================================================================================================
-\subsection*{B.2. Speculative decoding giữ nguyên phân phối}
+\subsection{B.2. Speculative decoding giữ nguyên phân phối}
 \label{sec:b2}
 
 \begin{quote}
-\textit{Đề bài.} Với phân phối nháp $q$ và phân phối đích $p$ trên một bộ từ vựng hữu hạn, xét quy tắc: rút $x \sim q$, chấp nhận với xác suất $\min\{1, p(x)/q(x)\}$; nếu bị loại, rút từ phân phối tỉ lệ với $(p - q)_+$. Chứng minh rằng token đầu ra có đúng phân phối $p$ và xác suất chấp nhận bằng $1 - d_{\mathrm{TV}}(p, q)$.
+\textit{Đề bài.} Với phân phối draft $q$ và phân phối target $p$ trên một bộ từ vựng hữu hạn, xét quy tắc: rút $x \sim q$, chấp nhận với xác suất $\min\{1, p(x)/q(x)\}$; nếu bị loại, rút từ phân phối tỉ lệ với $(p - q)_+$. Chứng minh rằng token đầu ra có đúng phân phối $p$ và xác suất chấp nhận bằng $1 - d_{\mathrm{TV}}(p, q)$.
 \end{quote}
 
 \paragraph{Ký hiệu.}
@@ -142,12 +142,12 @@ Bước 2 (trường hợp $k > n$) cùng Bước 6 và 7 (trường hợp $k \l
   \item $V$ là bộ từ vựng hữu hạn. $p$ và $q$ là hai phân phối trên $V$: $p(x), q(x) \ge 0$ và $\sum_x p(x) = \sum_x q(x) = 1$.
   \item Khoảng cách biến phân toàn phần (total variation): $d_{\mathrm{TV}}(p, q) = \frac12 \sum_{x \in V} |p(x) - q(x)|$.
   \item Phân phối phần dư: $r(x) = \dfrac{(p(x) - q(x))_+}{Z}$, với $Z = \sum_{y \in V} (p(y) - q(y))_+$.
-  \item $\beta$ là xác suất chấp nhận token nháp.
+  \item $\beta$ là xác suất chấp nhận draft token.
 \end{itemize}
 
 \paragraph{Ý tưởng.} Bước chấp nhận tạo ra đúng phần xác suất $\min\{p(x), q(x)\}$ cho mỗi token. Phần còn thiếu để đạt tới $p(x)$ là $(p(x) - q(x))_+$. Bước rút lại khi bị loại bù đúng phần thiếu đó.
 
-\buoc{1}{Hai đẳng thức về phần dương}
+\buoc{1}{Ba đẳng thức về phần dương}
 \begin{bode}\label{bd:b2-tv}
 (a) $\displaystyle \sum_x (p(x) - q(x))_+ = d_{\mathrm{TV}}(p,q)$; \quad (b) $\displaystyle \sum_x \min\{p(x), q(x)\} = 1 - d_{\mathrm{TV}}(p,q)$; \quad (c) $\min\{p(x), q(x)\} + (p(x) - q(x))_+ = p(x)$ với mọi $x$.
 \end{bode}
@@ -198,7 +198,7 @@ Theo Bổ đề~\ref{bd:b2-tv}(a), $Z = d_{\mathrm{TV}}(p, q) = 1 - \beta = \Pr(
 Từ đây giả sử $\beta < 1$.
 
 \buoc{5}{Phân phối của token đầu ra}
-Đầu ra bằng $x$ trong đúng hai trường hợp rời nhau: (i) rút được $x$ và chấp nhận; (ii) token nháp bị loại, rồi rút lại từ $r$ được $x$. Lần rút lại được thực hiện độc lập với token nháp đã bị loại, nên xác suất của (ii) bằng $\Pr(\text{bị loại}) \cdot r(x)$. Cộng hai trường hợp:
+Đầu ra bằng $x$ trong đúng hai trường hợp rời nhau: (i) rút được $x$ và chấp nhận; (ii) draft token bị loại, rồi rút lại từ $r$ được $x$. Lần rút lại được thực hiện độc lập với draft token đã bị loại, nên xác suất của (ii) bằng $\Pr(\text{bị loại}) \cdot r(x)$. Cộng hai trường hợp:
 \[
   \Pr(\text{đầu ra} = x) = \underbrace{\min\{p(x), q(x)\}}_{\text{Bước 2}} + \underbrace{(1 - \beta)}_{\Pr(\text{bị loại})} \cdot \underbrace{\frac{(p(x) - q(x))_+}{1 - \beta}}_{r(x),\ Z = 1 - \beta} .
 \]
@@ -228,40 +228,40 @@ Xác suất chấp nhận là $0{,}2 + 0{,}3 + 0{,}2 = 0{,}7$, và $d_{\mathrm{T
 
 \begin{nhanxet}
 \begin{enumerate}
-  \item \emph{Nhiều token mỗi lượt.} Khi mô hình nháp đề xuất $\gamma$ token, định lý được áp dụng cho từng vị trí, với $p$ và $q$ là các phân phối có điều kiện trên tiền tố đã được chấp nhận. Sau lần bị loại đầu tiên, các token nháp còn lại bị bỏ. Theo quy tắc nhân xác suất, phân phối đồng thời của chuỗi sinh ra bằng phân phối của mô hình đích.
-  \item \emph{Kiểm chứng (A.4).} Với cặp Qwen2.5-0.5B (nháp) và 1.5B (đích), $N = 200\,000$ lần chạy: kiểm định $\chi^2$ cho giá trị $p$-value $= 0{,}817$, nên không bác bỏ giả thuyết đầu ra có phân phối $p$ của mô hình đích. Tỉ lệ chấp nhận đo được là $0{,}8263$, so với $1 - d_{\mathrm{TV}} = 0{,}8275$; chênh lệch khoảng $1{,}4$ sai số chuẩn.
+  \item \emph{Nhiều token mỗi lượt.} Khi draft model đề xuất $\gamma$ token, định lý được áp dụng cho từng vị trí, với $p$ và $q$ là các phân phối có điều kiện trên tiền tố đã được chấp nhận. Sau lần bị loại đầu tiên, các draft token còn lại bị bỏ. Theo quy tắc nhân xác suất, phân phối đồng thời của chuỗi sinh ra bằng phân phối của target model.
+  \item \emph{Kiểm chứng (A.4).} Với cặp Qwen2.5-0.5B (draft) và 1.5B (target), $N = 200\,000$ lần chạy: kiểm định $\chi^2$ cho giá trị $p$-value $= 0{,}817$, nên không bác bỏ giả thuyết đầu ra có phân phối $p$ của target model. Tỉ lệ chấp nhận đo được là $0{,}8263$, so với $1 - d_{\mathrm{TV}} = 0{,}8275$; chênh lệch khoảng $1{,}4$ sai số chuẩn.
 \end{enumerate}
 \end{nhanxet}
 
 %==================================================================================================
-\subsection*{B.3. Số token kỳ vọng mỗi lần gọi mô hình đích}
+\subsection{B.3. Số token kỳ vọng mỗi lần gọi target model}
 \label{sec:b3}
 
 \begin{quote}
-\textit{Đề bài.} Với tỉ lệ chấp nhận độc lập $a$ và $\gamma$ token nháp mỗi lượt, chứng minh rằng số token kỳ vọng sinh ra trong mỗi lần gọi mô hình đích bằng $(1 - a^{\gamma+1})/(1 - a)$.
+\textit{Đề bài.} Với tỉ lệ chấp nhận độc lập $a$ và $\gamma$ draft token mỗi lượt, chứng minh rằng số token kỳ vọng sinh ra trong mỗi lần gọi target model bằng $(1 - a^{\gamma+1})/(1 - a)$.
 \end{quote}
 
 \paragraph{Mô tả một lượt và ký hiệu.}
 \begin{enumerate}
-  \item Mô hình nháp đề xuất $\gamma$ token $\tilde x_1, \dots, \tilde x_\gamma$.
-  \item Mô hình đích được gọi \emph{một lần} trên tiền tố cộng với $\gamma$ token nháp, và trả về phân phối $p$ ở cả $\gamma + 1$ vị trí.
-  \item Các token nháp được xét lần lượt theo quy tắc ở B.2. Lượt dừng ở lần bị loại đầu tiên.
+  \item Draft model đề xuất $\gamma$ token $\tilde x_1, \dots, \tilde x_\gamma$.
+  \item Target model được gọi \emph{một lần} trên tiền tố cộng với $\gamma$ draft token, và trả về phân phối $p$ ở cả $\gamma + 1$ vị trí.
+  \item Các draft token được xét lần lượt theo quy tắc ở B.2. Lượt dừng ở lần bị loại đầu tiên.
 \end{enumerate}
-Gọi $C_i$ là biến cố ``token nháp thứ $i$ được chấp nhận''. Token thứ $i$ chỉ được xét khi $i - 1$ token trước đều được chấp nhận. Giả thiết ``tỉ lệ chấp nhận độc lập $a$'' được hiểu là
+Gọi $C_i$ là biến cố ``draft token thứ $i$ được chấp nhận''. Token thứ $i$ chỉ được xét khi $i - 1$ token trước đều được chấp nhận. Giả thiết ``tỉ lệ chấp nhận độc lập $a$'' được hiểu là
 \[
   \Pr(C_1) = a, \qquad \Pr\big(C_i \mid C_1 \cap \dots \cap C_{i-1}\big) = a \quad (2 \le i \le \gamma).
 \]
-Gọi $N \in \{0, 1, \dots, \gamma\}$ là số token nháp được chấp nhận trước lần bị loại đầu tiên, và $T$ là số token sinh ra trong lượt.
+Gọi $N \in \{0, 1, \dots, \gamma\}$ là số draft token được chấp nhận trước lần bị loại đầu tiên, và $T$ là số token sinh ra trong lượt.
 
-\paragraph{Ý tưởng.} Mỗi lượt sinh ra $N$ token nháp được chấp nhận cộng thêm đúng một token từ mô hình đích. Ta tính $\mathbb E[N]$ bằng công thức tổng đuôi.
+\paragraph{Ý tưởng.} Mỗi lượt sinh ra $N$ draft token được chấp nhận cộng thêm đúng một token từ target model. Ta tính $\mathbb E[N]$ bằng công thức tổng đuôi.
 
 \buoc{1}{Mỗi lượt sinh đúng $N + 1$ token}
 Có hai trường hợp.
 \begin{itemize}
-  \item $N < \gamma$: token nháp thứ $N+1$ bị loại. Theo B.2, ta rút một token thay thế từ phần dư $(p - q)_+$. Lượt sinh $N$ token được chấp nhận cộng $1$ token thay thế.
-  \item $N = \gamma$: cả $\gamma$ token đều được chấp nhận. Lần gọi mô hình đích đã cho sẵn $p$ ở vị trí thứ $\gamma + 1$, nên ta rút thêm một token thưởng từ đó mà không tốn thêm lần gọi nào. Lượt sinh $\gamma + 1 = N + 1$ token.
+  \item $N < \gamma$: draft token thứ $N+1$ bị loại. Theo B.2, ta rút một token thay thế từ phần dư $(p - q)_+$. Lượt sinh $N$ token được chấp nhận cộng $1$ token thay thế.
+  \item $N = \gamma$: cả $\gamma$ token đều được chấp nhận. Lần gọi target model đã cho sẵn $p$ ở vị trí thứ $\gamma + 1$, nên ta rút thêm một token thưởng từ đó mà không tốn thêm lần gọi nào. Lượt sinh $\gamma + 1 = N + 1$ token.
 \end{itemize}
-Vậy $T = N + 1$, và mỗi lượt dùng đúng một lần gọi mô hình đích.
+Vậy $T = N + 1$, và mỗi lượt dùng đúng một lần gọi target model.
 
 \buoc{2}{Xác suất $N \ge i$}
 Với $1 \le i \le \gamma$, ``có ít nhất $i$ token được chấp nhận'' xảy ra khi và chỉ khi $i$ token đầu đều được chấp nhận: $\{N \ge i\} = C_1 \cap C_2 \cap \dots \cap C_i$. Theo quy tắc nhân xác suất và giả thiết:
@@ -300,14 +300,14 @@ Với $a < 1$, chia cho $1 - a > 0$: \quad $G = \dfrac{1 - a^{\gamma+1}}{1 - a}$
 
 \begin{nhanxet}
 \begin{enumerate}
-  \item \emph{Ví dụ.} Với $a = 0{,}8$ và $\gamma = 4$: $\mathbb E[T] = (1 - 0{,}8^5)/0{,}2 = (1 - 0{,}32768)/0{,}2 \approx 3{,}36$ token mỗi lần gọi mô hình đích, so với $1$ token khi sinh thông thường.
-  \item Khi $\gamma \to \infty$, $\mathbb E[T] \to \frac{1}{1-a}$. Tăng $\gamma$ cho lợi ích giảm dần, trong khi chi phí chạy mô hình nháp tăng tuyến tính theo $\gamma$. Nếu mỗi lần gọi mô hình nháp tốn $c$ lần chi phí của mô hình đích, tốc độ tăng lý thuyết là $\mathbb E[T] / (\gamma c + 1)$. Bài C.3 dùng công thức này.
+  \item \emph{Ví dụ.} Với $a = 0{,}8$ và $\gamma = 4$: $\mathbb E[T] = (1 - 0{,}8^5)/0{,}2 = (1 - 0{,}32768)/0{,}2 \approx 3{,}36$ token mỗi lần gọi target model, so với $1$ token khi sinh thông thường.
+  \item Khi $\gamma \to \infty$, $\mathbb E[T] \to \frac{1}{1-a}$. Tăng $\gamma$ cho lợi ích giảm dần, trong khi chi phí chạy draft model tăng tuyến tính theo $\gamma$. Nếu mỗi lần gọi draft model tốn $c$ lần chi phí của target model, tốc độ tăng lý thuyết là $\mathbb E[T] / (\gamma c + 1)$. Bài C.3 dùng công thức này.
   \item \emph{Kiểm chứng (A.4).} Với $\gamma = 4$, cặp Qwen2.5-0.5B/1.5B, tỉ lệ chấp nhận đo được $a = 0{,}771$. Công thức cho $3{,}18$ token mỗi lần gọi, thực nghiệm đo được $3{,}08$. Hai số không trùng hoàn toàn vì $a$ thực tế thay đổi theo ngữ cảnh chứ không phải hằng số độc lập, và lượt cuối của mỗi câu bị cắt ở giới hạn độ dài.
 \end{enumerate}
 \end{nhanxet}
 
 %==================================================================================================
-\subsection*{B.4. Sai số của lượng tử hóa đều}
+\subsection{B.4. Sai số của lượng tử hóa đều}
 \label{sec:b4}
 
 \begin{quote}
@@ -401,14 +401,14 @@ Nếu chính activation cũng được lượng tử đối xứng với $q_{\ma
 
 Ví dụ ở 8 bit ($q_{\max} = 127$): nếu mọi kênh nằm trong $[-1, 1]$ thì $\Delta_x = 1/127 \approx 0{,}008$. Chỉ cần một kênh bằng $100$, ta có $\Delta_x = 100/127 \approx 0{,}79$. Các kênh bình thường (trong $[-1, 1]$) khi đó chỉ còn được làm tròn về $-0{,}79$, $0$ hoặc $0{,}79$. Theo công thức $\Delta_x^2/12$, MSE của chúng tăng khoảng $(100/1)^2 = 10^4$ lần, vì $\Delta_x$ tăng $100$ lần.
 
-\paragraph{Hệ quả.} Outlier trong trọng số gây ra hiện tượng giống Bước 2: một giá trị $|w_j|$ lớn làm $\Delta = \max|w|/q_{\max}$ to ra cho cả nhóm (xem C.2). Đây là lý do dự án lượng tử theo nhóm 64 phần tử: ảnh hưởng của một outlier bị giới hạn trong nhóm của nó. Các phương pháp như LLM.int8() (tách riêng các kênh outlier và giữ chúng ở độ chính xác cao) hay SmoothQuant (chuyển một phần thang đo từ activation sang trọng số) đều nhằm vào hiện tượng này.
+\paragraph{Hệ quả.} Outlier trong trọng số gây ra hiện tượng giống Bước 2: một giá trị $|w_j|$ lớn làm $\Delta = \max|w|/q_{\max}$ to ra cho cả nhóm (xem C.2). Đây là lý do dự án lượng tử theo nhóm 64 phần tử: ảnh hưởng của một outlier bị giới hạn trong nhóm của nó. Các phương pháp như LLM.int8() (tách riêng các kênh outlier và giữ chúng ở độ chính xác cao) hay SmoothQuant (chuyển một phần scale từ activation sang trọng số) đều nhằm vào hiện tượng này.
 
 \begin{nhanxet}
 \emph{Kiểm chứng (A.3).} Trên 168 lớp Linear của Qwen2.5-0.5B, tỉ số giữa MSE đo được của mỗi lớp và giá trị dự đoán $\overline{\Delta^2}/12$ (trung bình của $\Delta_g^2/12$ trên các nhóm của lớp đó) nằm trong khoảng $0{,}97$--$1{,}01$ ở 8 bit và $0{,}93$--$1{,}01$ ở 4 bit. Như vậy giả thiết sai số phân phối đều mô tả tốt trọng số thật. Tỉ số hơi nhỏ hơn $1$ ở lượng tử đối xứng, một phần vì phần tử có $|w|$ lớn nhất của mỗi nhóm nằm đúng trên lưới nên có sai số bằng $0$.
 \end{nhanxet}
 
 %==================================================================================================
-\subsection*{B.5. Dung lượng KV cache; so sánh MHA và GQA}
+\subsection{B.5. Dung lượng KV cache; so sánh MHA và GQA}
 \label{sec:b5}
 
 \begin{quote}
@@ -419,14 +419,45 @@ Ví dụ ở 8 bit ($q_{\max} = 127$): nếu mọi kênh nằm trong $[-1, 1]$ t
 với $b$ byte cho mỗi phần tử và $n_{\mathrm{kv}}$ đầu key--value; so sánh multi-head attention chuẩn với grouped-query attention (GQA).
 \end{quote}
 
-\paragraph{Ký hiệu.} Transformer chỉ có decoder, gồm $n_{\mathrm{layer}}$ lớp, có mặt nạ nhân quả (causal mask). Các token đầu vào là $x_1, x_2, \dots$ Ở lớp $\ell$, vị trí $t$ có trạng thái ẩn $h^{(\ell)}_t \in \mathbb R^{d_{\mathrm{model}}}$, được chiếu thành:
+\paragraph{Kiến trúc và ký hiệu.} Ta xét Transformer chỉ có decoder, có mặt nạ nhân quả (causal mask), như Hình~\ref{fig:b5}. Đây là tháp decoder của Transformer gốc, bỏ khối cross-attention. Các token đầu vào là $x_1, x_2, \dots$ Ở lớp $\ell$, vị trí $t$ có trạng thái ẩn $h^{(\ell)}_t \in \mathbb R^{d_{\mathrm{model}}}$. Sau LayerNorm, ba lớp Linear chiếu \emph{toàn bộ} vector này thành:
 \begin{itemize}
   \item $n_{\mathrm{head}}$ vector truy vấn (query) $u^{(\ell, i)}_t = W_Q^{(\ell, i)} h^{(\ell)}_t$, với $i = 1, \dots, n_{\mathrm{head}}$;
   \item $n_{\mathrm{kv}}$ cặp khóa và giá trị (key, value) $k^{(\ell, h)}_t = W_K^{(\ell, h)} h^{(\ell)}_t$ và $v^{(\ell, h)}_t = W_V^{(\ell, h)} h^{(\ell)}_t$, với $h = 1, \dots, n_{\mathrm{kv}}$.
 \end{itemize}
-Mỗi vector có $d_{\mathrm{head}}$ chiều. Đầu truy vấn $i$ dùng cặp khóa--giá trị $h(i)$ của nhóm chứa nó. Với MHA, $h(i) = i$.
+Mỗi vector có $d_{\mathrm{head}}$ số. Ta gọi $n_{\mathrm{kv}}$ là \emph{số bộ khóa--giá trị} (số đầu key--value) của mỗi lớp. Đầu truy vấn $i$ dùng bộ khóa--giá trị $h(i)$ của nhóm chứa nó. Với MHA mỗi đầu có bộ riêng, $h(i) = i$.
 
-\paragraph{Ý tưởng.} Ta chỉ ra rằng khóa và giá trị của các vị trí cũ không bao giờ thay đổi và phải được dùng lại ở mỗi bước sinh token. Vì vậy chúng được lưu lại, và chỉ cần đếm số phần tử phải lưu.
+\begin{figure}[ht]
+\centering\small
+token $x_1, \dots, x_t$\\[1pt]
+$\downarrow$\\[1pt]
+\fbox{Embedding $+$ mã hóa vị trí}\\[1pt]
+$\downarrow$\\[2pt]
+\fbox{\begin{minipage}{0.88\linewidth}\centering
+\textbf{Lớp $\ell$}, lặp lại $n_{\mathrm{layer}}$ lần ($\ell = 1, \dots, n_{\mathrm{layer}}$); mỗi lớp có $W_Q, W_K, W_V$ riêng\\[5pt]
+\fbox{LayerNorm}\\[1pt]
+$\downarrow$ \ \ $h^{(\ell)}_t$ ($d_{\mathrm{model}}$ số)\\[2pt]
+\begin{tabular}{ccc}
+\fbox{Linear $W_Q$} & \fbox{Linear $W_K$} & \fbox{Linear $W_V$}\\
+$\downarrow$ & $\downarrow$ & $\downarrow$\\
+$n_{\mathrm{head}}$ vector $u$ & $n_{\mathrm{kv}}$ vector $k$ & $n_{\mathrm{kv}}$ vector $v$\\
+\multicolumn{3}{c}{(mỗi vector $d_{\mathrm{head}}$ số, mỗi số $b$ byte)}\\[2pt]
+không lưu & \multicolumn{2}{c}{$\underbrace{\hspace{11em}}_{\textbf{lưu vào KV cache của lớp } \ell}$}
+\end{tabular}\\[6pt]
+\fbox{Attention có mặt nạ nhân quả $\to$ Concat $\to$ Linear} $+$ cộng tắt\\[1pt]
+$\downarrow$\\[1pt]
+\fbox{LayerNorm $\to$ MLP} $+$ cộng tắt\\[1pt]
+$\downarrow$ \ \ $h^{(\ell+1)}_t$ sang lớp tiếp theo
+\end{minipage}}\\[2pt]
+$\downarrow$\\[1pt]
+\fbox{LayerNorm $\to$ Linear $\to$ softmax} $\to$ xác suất token tiếp theo
+\caption{Transformer chỉ có decoder dùng trong B.5. Vector đi qua các lớp là $h^{(\ell)}$; khóa $k$ và giá trị $v$ của mỗi lớp được tính mới từ $h^{(\ell)}$ và cất vào cache riêng của lớp đó.}
+\label{fig:b5}
+\end{figure}
+
+\paragraph{Ý tưởng.} Trước hết ta chỉ ra rằng khóa và giá trị của các vị trí cũ không bao giờ thay đổi và phải được dùng lại ở mỗi bước sinh token, còn truy vấn thì không. Sau đó ta đếm dung lượng phải lưu \emph{từ nhỏ đến lớn}: một số, một vector, một cặp $k, v$, một token, một lớp, rồi toàn bộ mô hình.
+
+\bigskip
+\noindent\textbf{Phần 1. Vì sao phải lưu $k, v$ và không lưu $u$.}
 
 \buoc{1}{Attention tại vị trí $t$ cần gì}
 Với mặt nạ nhân quả, đầu ra của đầu truy vấn $i$ tại vị trí $t$ là
@@ -453,29 +484,54 @@ Quy nạp theo $\ell$.
 Vậy $h^{(\ell+1)}_s$ chỉ phụ thuộc vào $x_1, \dots, x_s$.
 \end{proof}
 
-\buoc{3}{Vì sao lưu được và phải lưu những gì}
-Theo Bổ đề~\ref{bd:b5}, khi sinh thêm token $x_{t+1}, x_{t+2}, \dots$, khóa và giá trị của các vị trí $s \le t$ không thay đổi. Chúng được tính một lần rồi lưu lại; đó là KV cache. Theo Bước 1, truy vấn của vị trí cũ không bao giờ được dùng lại, nên không cần lưu. Khi ngữ cảnh dài $n_{\mathrm{ctx}}$, cache phải chứa khóa và giá trị của cả $n_{\mathrm{ctx}}$ vị trí, ở mọi lớp và mọi đầu key--value.
+\buoc{3}{Kết luận: cache chứa những gì}
+Theo Bổ đề~\ref{bd:b5}, khi sinh thêm token $x_{t+1}, x_{t+2}, \dots$, khóa và giá trị của các vị trí $s \le t$ không thay đổi, nên chúng được tính một lần rồi lưu lại; đó là KV cache. Theo Bước 1, truy vấn của vị trí cũ không bao giờ được dùng lại, nên không cần lưu. Vậy với ngữ cảnh dài $n_{\mathrm{ctx}}$, cache chứa đúng: các vector $k$ và $v$, của mọi bộ khóa--giá trị, của cả $n_{\mathrm{ctx}}$ vị trí, ở mọi lớp.
 
-\buoc{4}{Đếm số phần tử}
-\begin{center}
-\begin{tabular}{ll}
-\toprule
-Mức & Số phần tử cần lưu \\
-\midrule
-Một lớp, một vị trí, một đầu kv & $d_{\mathrm{head}}$ (khóa) $+\ d_{\mathrm{head}}$ (giá trị) $= 2\,d_{\mathrm{head}}$ \\
-Một lớp, một vị trí, mọi đầu kv & $2\, n_{\mathrm{kv}}\, d_{\mathrm{head}}$ \\
-Một lớp, mọi vị trí & $2\, n_{\mathrm{ctx}}\, n_{\mathrm{kv}}\, d_{\mathrm{head}}$ \\
-Mọi lớp & $2\, n_{\mathrm{layer}}\, n_{\mathrm{ctx}}\, n_{\mathrm{kv}}\, d_{\mathrm{head}}$ \\
-\bottomrule
-\end{tabular}
-\end{center}
+\bigskip
+\noindent\textbf{Phần 2. Đếm dung lượng, từ nhỏ đến lớn.}
 
-\buoc{5}{Đổi sang byte}
-Mỗi phần tử chiếm $b$ byte (ví dụ $b = 2$ ở FP16), nên KV cache chiếm
+\buoc{4}{Một số}
+Mỗi số thực chiếm $b$ byte: $b = 4$ ở FP32, $b = 2$ ở FP16 hoặc BF16, $b = 1$ ở INT8.
+
+\buoc{5}{Một vector của một đầu}
+Mỗi vector $k^{(\ell,h)}_s$ (hoặc $v^{(\ell,h)}_s$) có $d_{\mathrm{head}}$ số, nên chiếm $d_{\mathrm{head}}\, b$ byte.
+
+\buoc{6}{Chỉ lưu $k$ và $v$: nhân $2$}
+Theo Bước 3, mỗi bộ khóa--giá trị của một token cần lưu hai vector cùng kích thước là $k$ và $v$, còn $u$ thì không lưu. Vậy một bộ của một token chiếm
+\[
+  2\, d_{\mathrm{head}}\, b \text{ byte}.
+\]
+Đây là thừa số $2$ \emph{duy nhất} trong công thức: các bước sau nhân tiếp vào cặp $(k, v)$ này, không nhân thêm $2$ lần nào nữa.
+
+\buoc{7}{Mọi bộ khóa--giá trị: nhân $n_{\mathrm{kv}}$}
+Ở mỗi lớp, mỗi token có $n_{\mathrm{kv}}$ bộ khóa--giá trị, nên một token trong một lớp chiếm $2\, n_{\mathrm{kv}}\, d_{\mathrm{head}}\, b$ byte.
+
+\buoc{8}{Mọi token: nhân $n_{\mathrm{ctx}}$}
+Theo Bước 3, cache giữ khóa và giá trị của cả $n_{\mathrm{ctx}}$ vị trí, vì mỗi token mới cần đọc lại tất cả. Một lớp chiếm $2\, n_{\mathrm{ctx}}\, n_{\mathrm{kv}}\, d_{\mathrm{head}}\, b$ byte.
+
+\buoc{9}{Mọi lớp: nhân $n_{\mathrm{layer}}$}
+Mỗi lớp có $W_K, W_V$ riêng và nhận đầu vào $h^{(\ell)}$ riêng, nên có khóa và giá trị riêng, cất trong cache riêng (Hình~\ref{fig:b5}). Nhân với $n_{\mathrm{layer}}$ lớp, KV cache chiếm
 \[
   2\, n_{\mathrm{layer}}\, n_{\mathrm{ctx}}\, n_{\mathrm{kv}}\, d_{\mathrm{head}}\, b \text{ byte}. \qquad \blacksquare
 \]
 Với một batch gồm $B$ chuỗi, kết quả nhân thêm $B$.
+
+\begin{center}
+\small
+\begin{tabular}{llr}
+\toprule
+Mức & Dung lượng (byte) & Qwen2.5-0.5B, FP16 \\
+\midrule
+Một số & $b$ & 2 B \\
+Một vector $k$ của một đầu & $d_{\mathrm{head}}\, b$ & 128 B \\
+Cặp $k, v$ của một đầu & $2\, d_{\mathrm{head}}\, b$ & 256 B \\
+Một token, một lớp & $2\, n_{\mathrm{kv}}\, d_{\mathrm{head}}\, b$ & 512 B \\
+Một lớp, $n_{\mathrm{ctx}} = 4096$ token & $2\, n_{\mathrm{ctx}}\, n_{\mathrm{kv}}\, d_{\mathrm{head}}\, b$ & 2 MiB \\
+Toàn mô hình, 24 lớp & $2\, n_{\mathrm{layer}}\, n_{\mathrm{ctx}}\, n_{\mathrm{kv}}\, d_{\mathrm{head}}\, b$ & 48 MiB \\
+\bottomrule
+\end{tabular}
+\end{center}
+Thứ tự nhân không ảnh hưởng kết quả; đề bài viết thừa số $2$ lên đầu chỉ theo thói quen. Đếm số phần tử trước rồi nhân $b$ ở cuối cũng cho cùng kết quả, vì số byte luôn bằng số phần tử nhân $b$.
 
 \paragraph{So sánh MHA và GQA.}
 \begin{enumerate}
@@ -517,7 +573,7 @@ Ví dụ tính cho Qwen2.5-0.5B: mỗi token cần $2 \cdot 24 \cdot 2 \cdot 64 
 \end{itemize}
 
 %==================================================================================================
-\subsection*{B.6. Kiểm định McNemar}
+\subsection{B.6. Kiểm định McNemar}
 \label{sec:b6}
 
 \begin{quote}

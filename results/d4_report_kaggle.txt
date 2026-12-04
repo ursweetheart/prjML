@@ -1,0 +1,22 @@
+D.4 efficient deployment; vnhsge sha256 e9faba66b8094063...
+== Part 1: 3000 random VNHSGE test questions (seed 0), original option order; latency on 100 of them
+  model setting           accuracy      vs fp16 n10/n01 p     ECE  lat p50  p90 ms weights GiB peak GiB  batch s
+  1.5B  fp16       0.4840 ± 0.0179                      -  0.0364     48.2    51.3        2.88     2.93       78
+  1.5B  int8-bnb   0.4807 ± 0.0179        71 / 61 p 0.434  0.0387    210.9   219.1        1.66     1.74      101
+  1.5B  nf4-bnb    0.4580 ± 0.0178   243 / 165 p 0.000132  0.0554     76.1    81.5        1.05     1.20       84
+  1.5B  int8-a3    0.4820 ± 0.0179        18 / 12 p 0.362  0.0375     49.4    55.7       1.69*     2.93       86
+  1.5B  int4-a3    0.4440 ± 0.0178   302 / 182 p 5.45e-08  0.0782     48.5    57.7       1.08*     2.93       85
+  3B    fp16       0.5533 ± 0.0178                      -  0.0324     66.8   115.9        5.75     5.92      163
+  3B    int8-bnb   0.5503 ± 0.0178       107 / 98 p 0.576  0.0359    248.4   268.6        3.16     3.30      172
+  3B    nf4-bnb    0.5313 ± 0.0179    235 / 169 p 0.00119  0.0310    113.3   165.8        1.87     2.14      164
+  3B    int8-a3    0.5533 ± 0.0178            22 / 22 p 1  0.0310     69.3   118.0       3.24*     5.92      167
+  3B    int4-a3    0.5097 ± 0.0179   368 / 237 p 1.13e-07  0.0275     68.3   117.9       1.95*     5.92      163
+  * A.3 settings run as dequantized FP16 weights: their latency and peak memory are FP16's; weights GiB is the packed size (int + one FP16 scale per 64 weights) for the quantized Linear layers, FP16 for the rest
+  device: Tesla T4
+== Part 2: speculative decoding, target Qwen/Qwen2.5-3B-Instruct, draft Qwen/Qwen2.5-0.5B-Instruct, greedy, 30 Mathematics questions, up to 256 new tokens
+  target alone: 7300 tokens in 377.5 s = 19.3 tok/s; draft alone 235.9 s; tokens per target call 1.000; measured draft cost c = 0.661
+  gamma   time s   tok/s  speedup  tok/call implied a C.3 formula identical
+      2    357.3    20.4    1.06x     2.450     0.804       1.06x   26/30
+      4    405.6    18.0    0.93x     3.378     0.803       0.93x   23/30
+      8    547.9    13.3    0.69x     4.284     0.797       0.68x   22/30
+  tok/call = generated tokens / target forward calls (B.3: (1 - a^(gamma+1)) / (1 - a)); implied a solves that equation; C.3 formula = tok/call / (1 + gamma * c). Greedy acceptance means the draft token equals the target's argmax; outputs can differ only through FP16 rounding.

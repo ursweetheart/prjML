@@ -32,5 +32,7 @@ Following Gebru et al. (2021), "Datasheets for datasets". Companion to the VNHSG
 ## Distribution and licence
 MMLU is released under the MIT licence. The raw archive and derived files are kept out of Git (`data/` is ignored); the repository holds the download command and the conversion script, which rebuild the file exactly.
 
+**Access.** The data came from one download of `https://people.eecs.berkeley.edu/~hendrycks/data.tar` (its sha256 is printed by the converter); no crawling. The host's robots.txt (read 2026-12-03) does not disallow `/~hendrycks/` and sets `Crawl-delay: 10`, which a single request does not reach.
+
 ## Maintenance
 Group 4. Changing a preprocessing rule changes the item set: record it here and in `openspec/specs/benchmark-dataset/spec.md`.

@@ -1,0 +1,21 @@
+# D.2 parts 2 and 3 recomputed locally on CPU (seconds) with analysis.py of 2 Dec 2026
+# part 2: D.3 caches data/processed/cache/vnhsge__Qwen__Qwen2.5-*.npz
+0.5B: n 15827; shift 0/1/2/3 = 0.3661 / 0.3644 / 0.3586 / 0.3570; original - mean(shifted) = +0.0061
+  shift 1: n10 2972 n01 2945 p 0.735; old letter 3402/10059 vs 3451 expected (ratio 0.986)
+  shift 2: n10 3033 n01 2913 p 0.123; old letter 3451/10152 vs 3410 expected (ratio 1.012)
+  shift 3: n10 2996 n01 2852 p 0.0615; old letter 3477/10176 vs 3400 expected (ratio 1.023)
+1.5B: n 15827; shift 0/1/2/3 = 0.4760 / 0.4710 / 0.4725 / 0.4710; original - mean(shifted) = +0.0044
+  shift 1: n10 2293 n01 2215 p 0.251; old letter 2804/8372 vs 2780 expected (ratio 1.009)
+  shift 2: n10 2803 n01 2749 p 0.477; old letter 2775/8348 vs 2876 expected (ratio 0.965)
+  shift 3: n10 2264 n01 2185 p 0.242; old letter 2859/8373 vs 2812 expected (ratio 1.017)
+3B: n 15827; shift 0/1/2/3 = 0.5528 / 0.5463 / 0.5424 / 0.5452; original - mean(shifted) = +0.0081
+  shift 1: n10 2018 n01 1916 p 0.107; old letter 2398/7180 vs 2410 expected (ratio 0.995)
+  shift 2: n10 2563 n01 2399 p 0.0207; old letter 2527/7242 vs 2492 expected (ratio 1.014)
+  shift 3: n10 2030 n01 1910 p 0.058; old letter 2436/7198 vs 2392 expected (ratio 1.019)
+# part 3: Kaggle caches orig/para__*.npz, paraphrases re-checked with paraphrase_problem(question, paraphrase, options)
+new filter: Counter({'usable': 206, 'length': 54, 'options or answer': 22, 'foreign script': 9, 'states an option': 8, 'echoes the prompt': 1})
+newly rejected among the 216: 10
+clean pairs 206
+0.5B  original 0.4126 paraphrase 0.3786 diff -0.0340 ± 0.0944; n10 15 n01 8 p 0.21
+1.5B  original 0.5049 paraphrase 0.4612 diff -0.0437 ± 0.0964; n10 17 n01 8 p 0.108
+3B    original 0.5922 paraphrase 0.5825 diff -0.0097 ± 0.0951; n10 17 n01 15 p 0.86

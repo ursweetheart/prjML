@@ -65,5 +65,7 @@ Following Gebru et al. (2021), "Datasheets for datasets". Companion to the VNHSG
 ## Distribution and licence
 Daily Oracle is released under CC-BY-4.0 (attribution: the citation above). Raw and derived files are kept out of Git (`data/` is ignored). The repository holds the pinned download command and the conversion script, which rebuild the file exactly. Copies are on the group's Google Drive under `prjML/dailyoracle/`.
 
+**Access.** The data came from one download of the CSV at the pinned Hugging Face revision `455b35b`; no crawling. Hugging Face's robots.txt (read 2026-12-03) has `Allow: /` for all agents.
+
 ## Maintenance
 Group 4. To move to a newer revision, change `REVISION`, `REVISION_DATE`, `FILE` and the expected sha256 in the converter and the notebook, and record the new counts here and in `openspec/specs/benchmark-dataset/spec.md`.

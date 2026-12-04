@@ -1,0 +1,93 @@
+% !TeX root = ../main.tex
+% Chương 6: tái lập, đạo đức và giới hạn. Chương 7: kết luận.
+
+\section{Tái lập, đạo đức và giới hạn}
+\label{sec:tai-lap}
+
+\subsection{Tái lập}
+
+Đề yêu cầu cố định seed, báo trung bình và độ lệch chuẩn trên ít nhất năm lần chạy hoặc năm fold, và chỉ chọn siêu tham số trên tập kiểm định \cite{debai}.
+
+\subsubsection*{Cách chạy lại}
+
+Toàn bộ mã nằm ở \url{https://github.com/ursweetheart/prjML}. Kho mã có \texttt{pyproject.toml} và \texttt{uv.lock} (Python 3.12, PyTorch, Transformers). Các bước:
+\begin{enumerate}
+  \item \texttt{bash reproduce.sh} tải dữ liệu ở đúng phiên bản đã ghim, dựng lại ba tệp JSONL, in mã SHA-256 để đối chiếu, rồi chạy toàn bộ self-test trên CPU.
+  \item Các thí nghiệm GPU chạy bằng notebook trên Colab hoặc Kaggle (T4), theo thứ tự in ra ở cuối script. Mỗi notebook kiểm mã SHA-256 của dữ liệu trước khi chấm và lưu cache trên Google Drive, nên chạy lại sau khi mất kết nối sẽ tiếp tục từ chỗ dừng.
+\end{enumerate}
+Mọi lựa chọn ngẫu nhiên dùng seed cố định: chia dữ liệu seed 0; năm lần chia lại seed 0--4; mẫu D.2 và D.4 seed 0, mẫu Toán của D.4 seed 1. Không có siêu tham số nào được chọn trên tập kiểm tra. Ngưỡng conformal chỉ tính trên tập calibration, và luật từ chối được cố định trước khi chạy.
+
+\subsubsection*{Trung bình $\pm$ độ lệch chuẩn trên 5 fold}
+Đề yêu cầu báo kết quả dạng trung bình $\pm$ độ lệch chuẩn trên ít nhất 5 lần chạy hoặc 5 fold. Chấm bằng log-xác suất và greedy decoding là tất định: chạy lại cho đúng các con số cũ. Vì vậy ta chia ngẫu nhiên các câu thành 5 fold, tức 5 phần rời nhau có cỡ gần bằng nhau (seed 0), rồi báo trung bình và độ lệch chuẩn của kết quả trên 5 fold (bảng~\ref{tab:folds}). Độ phủ conformal đã được báo theo cách này qua năm lần chia lại (mục D.3). Bảng được tính lại từ cache trong vài giây bằng \texttt{python -m machinelearningproject.five\_folds}; kết quả nằm trong \texttt{results/five\_folds.txt}.
+
+\begin{table}[h]\centering\small
+\caption{Trung bình $\pm$ độ lệch chuẩn qua 5 fold ngẫu nhiên (seed 0). Độ chính xác: D.3 trên 15.827 câu VNHSGE, D.4 trên 3.000 câu; tăng tốc của speculative decoding trên 30 câu Toán.}\label{tab:folds}
+\begin{tabular}{llc}\toprule
+Đại lượng & Mô hình, cấu hình & Trung bình $\pm$ SD \\\midrule
+D.3, độ chính xác & 0.5B / 1.5B / 3B & $0{,}408 \pm 0{,}009$ / $0{,}506 \pm 0{,}014$ / $0{,}587 \pm 0{,}010$ \\
+D.4, 1.5B & FP16 / INT8 bnb / NF4 & $0{,}484 \pm 0{,}008$ / $0{,}481 \pm 0{,}015$ / $0{,}458 \pm 0{,}016$ \\
+ & INT8 A.3 / INT4 A.3 & $0{,}482 \pm 0{,}009$ / $0{,}444 \pm 0{,}017$ \\
+D.4, 3B & FP16 / INT8 bnb / NF4 & $0{,}553 \pm 0{,}015$ / $0{,}550 \pm 0{,}024$ / $0{,}531 \pm 0{,}007$ \\
+ & INT8 A.3 / INT4 A.3 & $0{,}553 \pm 0{,}017$ / $0{,}510 \pm 0{,}020$ \\
+D.4, tăng tốc & $\gamma = 2$ / 4 / 8 & $1{,}06 \pm 0{,}03$ / $0{,}93 \pm 0{,}05$ / $0{,}70 \pm 0{,}08$ \\\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Đạo đức và pháp lý}
+
+\subsubsection*{Nguồn dữ liệu và quyền sử dụng}
+Nhóm ghi URL, phiên bản và giấy phép của từng nguồn (Phụ lục A):
+\begin{itemize}
+  \item VNHSGE không có tệp giấy phép, và bài báo gốc công bố dữ liệu cho nghiên cứu. Vì vậy nhóm không phân phối lại dữ liệu: kho mã chỉ chứa lệnh tải và mã chuyển đổi.
+  \item MMLU dùng giấy phép MIT.
+  \item Daily Oracle dùng giấy phép CC-BY-4.0.
+  \item Truyện Kiều, dùng để huấn luyện mô hình Transformer nhỏ, thuộc phạm vi công cộng.
+\end{itemize}
+
+Mỗi nguồn được lấy bằng một lần tải ở phiên bản đã ghim, không cào trang web. Ngày 03/12/2026, nhóm đọc robots.txt của từng máy chủ:
+\begin{itemize}
+  \item Hugging Face cho phép mọi đường dẫn.
+  \item Máy chủ của MMLU không chặn thư mục chứa dữ liệu.
+  \item VNHSGE được lấy bằng một lần \texttt{git clone}, không qua các trang web mà robots.txt của GitHub điều chỉnh.
+  \item Wikisource chặn \texttt{/w/} đối với crawler. Truyện Kiều được lấy bằng đúng một yêu cầu, có khai báo User-Agent theo chính sách của Wikimedia.
+\end{itemize}
+
+\subsubsection*{Mô hình và dữ liệu cá nhân}
+\begin{itemize}
+  \item Qwen2.5-0.5B và 1.5B dùng giấy phép Apache-2.0. Qwen2.5-3B dùng Qwen Research License, chỉ cho nghiên cứu. Nhóm không huấn luyện lại và không phân phối lại trọng số nào.
+  \item Dữ liệu không chứa thông tin cá nhân. Đề thi dùng tên giả (``anh A''), còn Daily Oracle chỉ nhắc tới nhân vật công chúng trong tin tức.
+  \item Không có khảo sát người dùng nên không cần phiếu đồng ý.
+\end{itemize}
+
+\subsubsection*{Rủi ro khi sử dụng}
+Độ chính xác cao nhất chỉ là $0{,}59$, và độ phủ không được bảo đảm cho từng môn (Lịch sử bị phủ thiếu). Vì vậy kết quả không được dùng để chấm hay thay thế đánh giá thật của học sinh. Luật từ chối ở mục D.5 được đề xuất chính để hệ thống nói ``không chắc'' thay vì đưa ra một đáp án sai một cách tự tin. Phạm vi dùng công cụ AI được khai báo ở Phụ lục C.
+
+\subsection{Giới hạn và hướng mở rộng}
+\begin{enumerate}
+  \item \emph{Một họ mô hình.} Cả ba mô hình đều là Qwen2.5, nên kết quả nói về kích cỡ, không nói về các kiến trúc khác nhau. Llama-3.2 và Gemma-2 cần duyệt giấy phép thủ công nên chưa dùng.
+  \item \emph{Bảo đảm biên.} Độ phủ không được bảo đảm cho từng môn. Bước tiếp theo là tính ngưỡng riêng cho từng môn (Mondrian conformal), đổi lại mỗi môn chỉ còn khoảng 900 câu calibration.
+  \item \emph{Dữ liệu.} 81\% số câu là đề luyện không rõ năm. Câu có hình đã bị loại, nên kết quả không đại diện cho các môn nhiều hình như Địa lý (Atlat) và Vật lý.
+  \item \emph{Nhiễm dữ liệu.} Không có bộ đề tiếng Việt nào ra đời sau cutoff dữ liệu của mô hình, nên phép so trước và sau cutoff dùng bộ tiếng Anh dạng dự báo. Con số thu được chỉ là cận trên của tác động nhiễm.
+  \item \emph{Độ khó.} Độ khó được đo theo chính ba mô hình, không phải mức độ chính thức của đề thi.
+  \item \emph{Bài C.4.} Ví dụ dùng số liệu minh họa; khi có bộ 20 điểm của giảng viên, chỉ cần thay hai bảng.
+\end{enumerate}
+
+%==================================================================================================
+\section{Kết luận}
+\label{sec:ket-luan}
+
+\begin{itemize}
+  \item \emph{Conformal prediction.} Bảo đảm đúng như lý thuyết B.1 ở mức biên: trung bình năm lần chia nằm trong một sai số chuẩn của $1-\alpha$, cho cả ba mô hình và cả hai mức $\alpha$. Mô hình tốt hơn cho tập nhỏ hơn với cùng bảo đảm.
+  \item \emph{Chấm trắc nghiệm.} Chấm bằng log-xác suất bị thiên vị vị trí rất mạnh ở mô hình nhỏ. Lấy trung bình qua bốn hoán vị là cách khử rẻ và hiệu quả.
+  \item \emph{So sánh mô hình.} So sánh theo cặp bằng McNemar phân biệt rõ ba kích cỡ mô hình.
+  \item \emph{Lượng tử theo nhóm.} Sai số khớp công thức $\Delta^2/12$ của B.4.
+  \item \emph{Speculative decoding.} Phân phối đầu ra được giữ nguyên, như B.2 chứng minh và kiểm định $\chi^2$ xác nhận.
+  \item \emph{Nhiễm dữ liệu.} Không phép kiểm nào thấy mô hình học thuộc đề:
+  \begin{itemize}
+    \item độ chính xác sau cutoff không giảm;
+    \item thứ tự phương án gốc gần như không có lợi thế;
+    \item diễn đạt lại chỉ làm giảm 1--4 điểm phần trăm, và mức giảm không có ý nghĩa thống kê.
+  \end{itemize}
+  \item \emph{Lượng tử khi triển khai.} 8 bit không mất độ chính xác. 4 bit mất 2--4 điểm phần trăm, và NF4 mất ít hơn INT4 cách đều. Trên T4 với batch size 1, lượng tử giảm bộ nhớ nhưng làm chậm đi.
+  \item \emph{Tốc độ speculative decoding.} Công thức B.3 và C.3 dự đoán đúng tốc độ đến $0{,}01$ lần. Tăng tốc chỉ đạt $1{,}06$ lần vì draft model quá đắt so với target model.
+\end{itemize}

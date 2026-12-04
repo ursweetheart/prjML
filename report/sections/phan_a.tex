@@ -1,0 +1,101 @@
+% !TeX root = ../main.tex
+% Phần A: phương pháp và cài đặt. Cần: amsmath, booktabs (xem report/main.tex).
+
+\section{Phần A — Phương pháp và cài đặt}
+\label{sec:phan-a}
+
+Toàn bộ mã nằm trong gói \texttt{src/machinelearningproject/}. Mỗi mô-đun có hàm \texttt{\_self\_test()} chạy trên CPU trong vài giây, không cần dữ liệu. Các lần chạy trên GPU dùng notebook Colab (T4, 16 GB). Notebook nhúng sẵn một bản chụp của \texttt{src/}, nên kết quả trong báo cáo đến từ chính mã trong kho chứ không phải mã viết lại trong notebook. Phần D dùng trực tiếp \texttt{scorer.py} (A.1), \texttt{conformal.py} (A.2) và \texttt{quantizer.py} (A.3).
+
+%--------------------------------------------------------------------------------------------------
+\subsection{A.1. Chấm trắc nghiệm bằng log-xác suất của đáp án}
+\label{sec:a1}
+
+\paragraph{Phương pháp.} Với câu hỏi $x$ có bốn phương án, ta dựng một prompt kết thúc bằng gợi ý trả lời:
+\begin{quote}\small
+\texttt{Câu hỏi trắc nghiệm môn <môn>. Chọn đáp án đúng.}\\
+\texttt{<câu hỏi>}\\
+\texttt{A. <phương án 1>} \dots\ \texttt{D. <phương án 4>}\\
+\texttt{Đáp án:}
+\end{quote}
+Câu tiếng Anh dùng đúng mẫu MMLU của \texttt{lm-eval} \cite{lmeval}. Mô hình cho logit $\ell_y$ của token tiếp theo; ta chỉ lấy bốn token \texttt{\textvisiblespace A}, \dots, \texttt{\textvisiblespace D} và chuẩn hóa lại:
+\[
+  \hat p(y \mid x) = \frac{\exp \ell_y}{\sum_{y' \in \{A,B,C,D\}} \exp \ell_{y'}} .
+\]
+Mô hình chọn $\arg\max_y \hat p(y\mid x)$. Không có sinh văn bản và không có lấy mẫu, nên kết quả là tất định.
+
+\paragraph{Hoán vị phương án.} Phép dịch vòng thứ $k$ ($k = 0,1,2,3$) đặt phương án gốc thứ $(i+k) \bmod 4$ vào vị trí $i$. Xác suất được trả về thứ tự gốc trước khi so sánh. Thiên vị vị trí được đo bằng tỉ lệ mỗi chữ cái được chọn, đặt cạnh tỉ lệ nó là đáp án đúng. Trung bình xác suất qua bốn phép dịch cho ước lượng đã khử phần lớn thiên vị.
+
+\paragraph{Cài đặt.} \texttt{scorer.py}: left padding để vị trí cuối luôn là token thật; xếp prompt theo độ dài và giới hạn số token mỗi batch; chỉ tính logit ở vị trí cuối (\texttt{logits\_to\_keep=1}), vì ma trận logit đầy đủ ($151{.}936$ cột cho mỗi vị trí) không vừa bộ nhớ. Hàm kiểm tra mỗi chữ cái đúng là một token, nếu không sẽ báo lỗi thay vì chấm nhầm một tiền tố.
+
+\paragraph{Kiểm chứng.} \texttt{check\_scorer.py} so với \texttt{lm-eval} trên 100 câu: độ chính xác $0{,}320$ so với $0{,}320$ (VNHSGE) và $0{,}500$ so với $0{,}500$ (MMLU). Trên toàn bộ 15.827 câu VNHSGE, Qwen2.5-0.5B có thiên vị vị trí rất mạnh (bảng~\ref{tab:a1-bias}): chọn A ở $55{,}8\%$ số câu, trong khi A chỉ đúng ở $25{,}6\%$. Độ chính xác theo từng phép dịch là $0{,}366$, $0{,}364$, $0{,}359$, $0{,}357$. Lấy trung bình bốn phép dịch nâng lên $0{,}4076 \pm 0{,}0077$.
+
+\begin{table}[h]\centering\small
+\caption{Thiên vị vị trí của Qwen2.5-0.5B trên VNHSGE, thứ tự gốc.}\label{tab:a1-bias}
+\begin{tabular}{lcccc}\toprule
+ & A & B & C & D \\\midrule
+Tỉ lệ được chọn & 0,558 & 0,166 & 0,164 & 0,112 \\
+Tỉ lệ là đáp án đúng & 0,256 & 0,254 & 0,253 & 0,237 \\\bottomrule
+\end{tabular}
+\end{table}
+
+%--------------------------------------------------------------------------------------------------
+\subsection{A.2. Split conformal prediction và APS}
+\label{sec:a2}
+
+\paragraph{Phương pháp.} Theo \cite{vovk,angelopoulos}, chia dữ liệu thành tập calibration cỡ $n$ và tập kiểm tra. Với điểm nonconformity $s(x,y)$, tính $s_i = s(x_i, y_i)$ trên tập calibration, lấy
+\[
+  \hat q = \text{giá trị thứ } \lceil (n+1)(1-\alpha) \rceil \text{ trong các } s_i \text{ đã sắp tăng},
+  \qquad \mathcal C(x) = \{ y : s(x,y) \le \hat q \}.
+\]
+Mục B.1 chứng minh $1-\alpha \le \Pr(Y \in \mathcal C(X)) \le 1 - \alpha + 1/(n+1)$. Hai điểm được cài đặt:
+\begin{itemize}
+  \item \emph{Điểm LAC:} $s(x,y) = 1 - \hat p(y\mid x)$. Tập dự đoán nhỏ nhất trung bình, nhưng câu khó và câu dễ dùng chung một ngưỡng.
+  \item \emph{APS} \cite{aps}: sắp các phương án theo $\hat p$ giảm dần. Điểm là tổng xác suất của các phương án đứng trước $y$, cộng $U \cdot \hat p(y\mid x)$ với $U \sim \mathrm{Uniform}(0,1)$ (bản ngẫu nhiên hóa). Câu mà mô hình phân vân sẽ có tập lớn hơn.
+\end{itemize}
+
+\paragraph{Cài đặt.} \texttt{conformal.py} nhận ma trận $(N,4)$ xác suất. \texttt{threshold} trả về $+\infty$ (giữ cả bốn phương án) khi $\lceil (n+1)(1-\alpha)\rceil > n$, tức là tập calibration quá nhỏ so với $\alpha$. Self-test kiểm trên dữ liệu giả, trong đó đáp án được rút đúng theo xác suất: độ phủ ở $\alpha = 0{,}1$ phải nằm trong $(0{,}88;\ 0{,}92)$ với cả hai điểm.
+
+\paragraph{Kiểm chứng.} Qwen2.5-0.5B trên VNHSGE, $n = 7{.}909$: ở $\alpha = 0{,}1$ độ phủ $0{,}9009$, cỡ tập trung bình $3{,}111$ (APS: $0{,}8939$ và $3{,}231$); ở $\alpha = 0{,}05$ độ phủ $0{,}9519$, cỡ $3{,}410$. Năm lần chia ngẫu nhiên cho độ phủ trung bình $0{,}8999$ (độ lệch chuẩn $0{,}0053$), khớp khoảng lý thuyết $[0{,}9;\ 0{,}90013]$ trong phạm vi một sai số chuẩn. Kết quả cho ba mô hình ở mục D.3.
+
+%--------------------------------------------------------------------------------------------------
+\subsection{A.3. Lượng tử hóa trọng số theo nhóm}
+\label{sec:a3}
+
+\paragraph{Phương pháp.} Mỗi hàng của ma trận trọng số được cắt thành các nhóm $g = 64$ phần tử liên tiếp. Mỗi nhóm có bước lượng tử $\Delta$ riêng:
+\begin{itemize}
+  \item \emph{Đối xứng, $b$ bit:} $\Delta = \max|w| / (2^{b-1}-1)$, $q = \mathrm{clamp}(\mathrm{round}(w/\Delta), -2^{b-1}, 2^{b-1}-1)$, $\hat w = q\Delta$. Với 4 bit, $q \in \{-8,\dots,7\}$.
+  \item \emph{Bất đối xứng:} $\Delta = (\max w - \min w)/(2^b - 1)$, zero-point $z = \mathrm{round}(-\min w / \Delta)$, $q \in \{0,\dots,2^b-1\}$, $\hat w = (q - z)\Delta$.
+\end{itemize}
+Sai số mỗi lớp được đo bằng RMSE, sai số tương đối $\|W - \hat W\|_F / \|W\|_F$, và tỉ số $\mathrm{MSE} / \overline{\Delta^2/12}$. Mục B.4 chứng minh tỉ số này bằng $1$ khi sai số phân bố đều.
+
+\paragraph{Cài đặt.} \texttt{quantizer.py}: \texttt{quantize}/\texttt{dequantize} cho một ma trận, \texttt{packed\_bytes} tính dung lượng khi đóng gói (số nguyên $b$ bit cộng một scale FP16 mỗi nhóm, thêm zero-point nếu bất đối xứng). \texttt{quantize\_model} thay trọng số mọi lớp \texttt{nn.Linear} bằng bản đã lượng tử rồi dequantize. Embedding và LayerNorm giữ nguyên. Lớp \texttt{lm\_head} của Qwen2.5 dùng chung trọng số với embedding, nên được bỏ qua để bảng embedding giữ chính xác. Self-test kiểm: miền số nguyên, sai số không vượt $\Delta/2$, $\mathrm{MSE} \approx \Delta^2/12$ (sai lệch dưới $10\%$), và cận $|w^\top x - \hat w^\top x| \le \sum_{\text{nhóm}} \tfrac{\Delta}{2}\|x_{\text{nhóm}}\|_1$ của B.4.
+
+\paragraph{Kiểm chứng.} Trên 168 lớp tuyến tính của Qwen2.5-0.5B (bảng~\ref{tab:a3}), tỉ số $\mathrm{MSE}/(\Delta^2/12)$ nằm trong $0{,}93$--$1{,}01$, khớp B.4. INT4 có sai số tương đối lớn hơn INT8 khoảng 17--18 lần. Bất đối xứng tốt hơn đối xứng ở 4 bit, vì nó dùng hết 16 mức cho miền $[\min w, \max w]$ thay vì đối xứng quanh $0$. Lớp có sai số lớn nhất ở cả bốn cấu hình là \texttt{layers.16.self\_attn.v\_proj}.
+
+\begin{table}[h]\centering\small
+\caption{Sai số lượng tử từng lớp trên Qwen2.5-0.5B (168 lớp, nhóm 64).}\label{tab:a3}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lcccc}\toprule
+Cấu hình & Sai số tương đối TB & Lớn nhất & $\mathrm{MSE}/(\Delta^2/12)$ & MB (FP16: 715,7) \\\midrule
+INT8 đối xứng & 0,0065 & 0,0098 & 0,973--0,990 & 369,0 \\
+INT8 bất đối xứng & 0,0057 & 0,0080 & 0,993--1,011 & 374,6 \\
+INT4 đối xứng & 0,1179 & 0,1736 & 0,928--0,991 & 190,1 \\
+INT4 bất đối xứng & 0,0970 & 0,1340 & 0,967--1,005 & 192,9 \\\bottomrule
+\end{tabular}
+\end{table}
+
+%--------------------------------------------------------------------------------------------------
+\subsection{A.4. Speculative decoding}
+\label{sec:a4}
+
+\paragraph{Phương pháp} \cite{leviathan,chen}\textbf{.} Draft model $q$ (mô hình nhỏ) đề xuất lần lượt $\gamma$ token. Target model $p$ (mô hình lớn) tính xác suất cho cả $\gamma$ vị trí trong một lần gọi. Draft token $x$ được nhận với xác suất $\min\{1, p(x)/q(x)\}$. Ở token đầu tiên bị từ chối, ta lấy mẫu lại từ phân phối tỉ lệ với $(p - q)_+$ và dừng lượt. Nếu cả $\gamma$ token được nhận, lấy thêm một token từ $p$. Mục B.2 chứng minh đầu ra có đúng phân phối $p$; mục B.3 tính số token kỳ vọng mỗi lần gọi target model.
+
+\paragraph{Cài đặt.} \texttt{speculative.py} nhận hai hàm trả về phân phối token kế tiếp. Không có KV cache, nên mô-đun dùng để kiểm tính đúng, không để đo tốc độ; tốc độ được đo ở D.4 bằng cài đặt có cache của Hugging Face. Self-test dùng hai mô hình ngôn ngữ giả (bảng chuyển trạng thái ngẫu nhiên, từ vựng nhỏ). Nó so tần suất của $60{.}000$ chuỗi sinh ra với phân phối chính xác của target model bằng kiểm định $\chi^2$.
+
+\paragraph{Kiểm chứng trên mô hình thật.} Draft model Qwen2.5-0.5B, target model Qwen2.5-1.5B (cùng tokenizer), một bước, $N = 200{.}000$ lần. Kết quả:
+\begin{itemize}
+  \item Phân phối token đầu ra không khác phân phối của target model: $\chi^2 = 286{,}4$ trên 309 ô, $p = 0{,}817$.
+  \item Đối chứng (lấy mẫu từ riêng draft model) bị bác bỏ hoàn toàn ($p = 0$), nên kiểm định đủ mạnh.
+  \item Tỉ lệ chấp nhận đo được $0{,}8263$, so với $1 - d_{\mathrm{TV}}(p,q) = 0{,}8275$, chênh khoảng $1{,}4$ sai số chuẩn.
+\end{itemize}
+Ở vòng lặp đầy đủ ($\gamma = 4$, 5 prompt, 40 token mỗi prompt), số token mỗi lần gọi target model là $3{,}08$, so với $3{,}18$ theo công thức B.3 tại tỉ lệ chấp nhận đo được $a = 0{,}771$.

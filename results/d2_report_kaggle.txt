@@ -1,0 +1,34 @@
+D.2 contamination control; vnhsge sha256 e9faba66b8094063..., dailyoracle sha256 6cb5d341667d36bf...
+== 1. Daily Oracle (English): pre-cutoff 2023-02-19..2023-11-30 vs post-cutoff 2024-09-19..2025-06-30
+  questions: pre 2255, post 2680; chance 0.25
+  model           pre acc         post acc      post - pre (95% CI)   shift-0 pre/post
+  0.5B    0.4780 ± 0.0206  0.4922 ± 0.0189         +0.0141 ± 0.0280 0.4506/0.4463
+  1.5B    0.5539 ± 0.0205  0.5989 ± 0.0186         +0.0450 ± 0.0277 0.5193/0.5541
+  3B      0.5894 ± 0.0203  0.6198 ± 0.0184         +0.0304 ± 0.0274 0.5800/0.5761
+  per category, shift-average accuracy pre -> post (n pre/post), largest model:
+    Arts & Recreation        0.523 -> 0.632  (308/163)
+    Economics & Business     0.644 -> 0.688  (371/384)
+    Education & Research     0.655 -> 0.649  (84/57)
+    Environment & Energy     0.627 -> 0.637  (249/421)
+    Healthcare & Biology     0.679 -> 0.694  (134/124)
+    Other                    0.441 -> 0.571  (59/212)
+    Politics & Governance    0.568 -> 0.588  (303/690)
+    Science & Tech           0.708 -> 0.778  (96/18)
+    Security & Defense       0.596 -> 0.691  (406/362)
+    Sports                   0.486 -> 0.450  (245/249)
+== 2. Option permutations on VNHSGE (D.3 caches, all records)
+  0.5B: no D.3 cache at /kaggle/working/prjML/vnhsge/vnhsge__Qwen__Qwen2.5-0.5B.npz; run vnhsge_three_models.ipynb first
+  1.5B: no D.3 cache at /kaggle/working/prjML/vnhsge/vnhsge__Qwen__Qwen2.5-1.5B.npz; run vnhsge_three_models.ipynb first
+  3B: no D.3 cache at /kaggle/working/prjML/vnhsge/vnhsge__Qwen__Qwen2.5-3B.npz; run vnhsge_three_models.ipynb first
+== 3. Paraphrased stems (VNHSGE test, no formulas)
+  sampled 300 (Biology, Chemistry, CivicEducation, Geography, History, Physics); usable 216; rejected: length 57, options or answer 26, echoes the prompt 1
+  0.5B   original 0.4213  paraphrase 0.3981  diff -0.0231; McNemar only-original-right 16, only-paraphrase-right 11, p 0.442
+  1.5B   original 0.5231  paraphrase 0.4769  diff -0.0463; McNemar only-original-right 18, only-paraphrase-right 8, p 0.0755
+  3B     original 0.6019  paraphrase 0.5880  diff -0.0139; McNemar only-original-right 18, only-paraphrase-right 15, p 0.728
+  examples (read the CSV before citing):
+    - Dạng đột biến nào sau đây làm thay đổi cấu trúc nhiễm sắc thể?
+      => Dạng đột biến nào dưới đây dẫn đến sự thay đổi trong cấu trúc của nhiễm sắc thể?
+    - Loài động vật nào sau đây hô hấp bằng mang?
+      => Loài nào trong số dưới đây sử dụng mang để hô hấp?
+    - Phương pháp nghiên cứu di truyền độc đáo của Menđen gọi là :
+      => Phương pháp nghiên cứu di truyền đặc biệt do Men德尔 开发被称为：

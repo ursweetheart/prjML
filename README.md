@@ -9,10 +9,10 @@ Machine Learning big assignment, class QT02, Group 4. See `docs/planning/machine
 | `src/machinelearningproject/` | All code: dataset converters, scorer (A.1), conformal (A.2), quantizer (A.3), speculative decoding (A.4), tiny Transformer |
 | `notebooks/` | Colab notebooks; each embeds a snapshot of `src/` and reads/writes `My Drive/prjML/` |
 | `results/` | Recorded outputs of every run (tables in `.md`, raw reports in `.txt`, per-layer CSVs) |
-| `docs/` | Datasheets (`datasheet_*.md`); `assignment/` the task statement; `planning/` proposal, plans, requirement matrix; `notes/` study notes |
+| `docs/` | Datasheets (`datasheet_*.md`), model card (`model_card_qwen2.5.md`); `assignment/` the task statement; `planning/` proposal, plans, requirement matrix; `notes/` study notes |
 | `openspec/` | Specs (`specs/`) and changes (`changes/`, finished ones in `changes/archive/`) |
 | `data/` | Raw and processed data, git-ignored; rebuilt by the commands below |
-| `report/` | LaTeX report (to be written) |
+| `report/` | LaTeX report: `main.tex` (all parts, 34 pages), `phan_b_rieng.tex` and `phan_c_rieng.tex` (Parts B and C alone); bodies in `sections/` |
 
 ## Data
 
@@ -71,11 +71,13 @@ A character-level decoder-only Transformer pair (target and draft), written from
 The training text is Truyện Kiều (public domain), taken from Vietnamese Wikisource; `data/` is git-ignored, so rebuild the file once:
 
 ```bash
-curl -sG "https://vi.wikisource.org/w/index.php" --data-urlencode "title=Truyện Kiều" --data-urlencode "action=raw" \
+curl -sG -A "machineLearningProject-coursework/1.0 (curl)" "https://vi.wikisource.org/w/index.php" --data-urlencode "title=Truyện Kiều" --data-urlencode "action=raw" \
   | python3 -c "import re,sys,unicodedata as u;t=sys.stdin.read().split('<poem>')[1].split('</poem>')[0];print('\n'.join(l for l in (u.normalize('NFC',re.sub(r'\{\{số\|\d+\}\}','',x)).strip() for x in t.split('\n')) if l))" \
   > data/raw/truyen_kieu.txt
 uv run python -m machinelearningproject.train_tiny
 ```
+
+Source and terms: the poem (Nguyễn Du, died 1820) is in the public domain. The command makes one scripted request, not a crawl. Wikisource's robots.txt (read 2026-12-03) disallows `/w/` for crawlers; scripted access falls under the Wikimedia User-Agent policy instead, so the command sends a descriptive `User-Agent`. Re-running it gives a byte-identical file.
 
 This trains both models (about 2 minutes on a GPU, longer on CPU) and writes `target.pt`, `draft.pt` and `vocab.json` to `data/processed/tiny/`. Use `--steps N` to change the number of steps and `--models draft` to train one model. Load a model with `load_model(path)` and the vocabulary with `Tokenizer.load(path)`.
 
@@ -114,3 +116,19 @@ uv run python -c "from machinelearningproject.speculative import _self_test; _se
 The speculative check draws 60,000 samples three times, so expect it to take a minute or more.
 
 `notebooks/ai_scorer.ipynb` is the Colab notebook with its saved outputs: the scorer over all questions with four option shifts, conformal sets and coverage, the A.3 error on Qwen2.5-0.5B, and the A.4 checks on toy and real models. It needs a GPU, the data file on Google Drive and the repo cloned into `/content/project`.
+
+## Part D on Colab or Kaggle
+
+Every GPU run is a notebook for a T4 on Colab or Kaggle (Accelerator GPU T4, Internet on). Each one embeds a snapshot of `src/`, checks the data hash, and caches its outputs in `My Drive/prjML/` (Colab) or the Output tab (Kaggle), so a rerun on Colab after a disconnect continues where it stopped. D.2 and D.4 ran on Kaggle on 2 December 2026; their executed copies are `notebooks/d2_contamination_kaggle_run.ipynb` and `notebooks/d4_deployment.ipynb`, and the results are in `results/d2_contamination.md` and `results/d4_deployment.md`.
+
+| Notebook | Part | Time | Report on Drive |
+|---|---|---|---|
+| `vnhsge_three_models.ipynb` | D.1 difficulty, D.3, D.5 | ~75 min | `prjML/vnhsge/vnhsge_report_3models.txt` |
+| `d2_contamination.ipynb` | D.2: Daily Oracle before/after the cutoff, option permutations (from the D.3 caches), 300 paraphrased stems | ~30 min | `prjML/d2/d2_report.txt` |
+| `d4_deployment.ipynb` | D.4: FP16 / bitsandbytes INT8, NF4 / A.3 INT8, INT4 on 3,000 questions; speculative decoding (3B-Instruct target, 0.5B-Instruct draft) on 30 Mathematics questions | ~60 min | `prjML/d4/d4_report.txt` |
+
+The analysis helpers they use (McNemar, ECE, paraphrase checks, the B.3 yield and its inverse) are in `analysis.py`: `uv run python -m machinelearningproject.analysis` runs its self-test.
+
+## Reproduce everything
+
+`bash reproduce.sh` downloads the pinned data, rebuilds the three JSONL files, prints their hashes and runs every self-test on the CPU. At the end it prints the order of the Colab notebooks. `uv run python -m machinelearningproject.five_folds` turns the saved score caches into the mean ± SD over 5 folds that the assignment asks for (`results/five_folds.txt`). The report builds with `cd report && pdflatex main.tex && pdflatex main.tex`.
