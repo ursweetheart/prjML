@@ -71,11 +71,13 @@ A character-level decoder-only Transformer pair (target and draft), written from
 The training text is Truyện Kiều (public domain), taken from Vietnamese Wikisource; `data/` is git-ignored, so rebuild the file once:
 
 ```bash
-curl -sG "https://vi.wikisource.org/w/index.php" --data-urlencode "title=Truyện Kiều" --data-urlencode "action=raw" \
+curl -sG -A "machineLearningProject-coursework/1.0 (curl)" "https://vi.wikisource.org/w/index.php" --data-urlencode "title=Truyện Kiều" --data-urlencode "action=raw" \
   | python3 -c "import re,sys,unicodedata as u;t=sys.stdin.read().split('<poem>')[1].split('</poem>')[0];print('\n'.join(l for l in (u.normalize('NFC',re.sub(r'\{\{số\|\d+\}\}','',x)).strip() for x in t.split('\n')) if l))" \
   > data/raw/truyen_kieu.txt
 uv run python -m machinelearningproject.train_tiny
 ```
+
+Source and terms: the poem (Nguyễn Du, died 1820) is in the public domain. The command makes one scripted request, not a crawl. Wikisource's robots.txt (read 2026-12-03) disallows `/w/` for crawlers; scripted access falls under the Wikimedia User-Agent policy instead, so the command sends a descriptive `User-Agent`. Re-running it gives a byte-identical file.
 
 This trains both models (about 2 minutes on a GPU, longer on CPU) and writes `target.pt`, `draft.pt` and `vocab.json` to `data/processed/tiny/`. Use `--steps N` to change the number of steps and `--models draft` to train one model. Load a model with `load_model(path)` and the vocabulary with `Tokenizer.load(path)`.
 

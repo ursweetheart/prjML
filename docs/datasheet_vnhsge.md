@@ -46,5 +46,7 @@ Following Gebru et al. (2021), "Datasheets for datasets". Companion to the MMLU 
 ## Distribution and licence
 The VNHSGE repository has no licence file, and the paper describes the data as released for research. We therefore do not redistribute the data. `data/` is git-ignored, and the repository holds the clone command and the conversion script, which rebuild the file exactly (see `README.md`).
 
+**Access.** The data came from one shallow `git clone --depth 1 https://github.com/Xdao85/VNHSGE.git` (commit `04c845d`), over Git's HTTP protocol. No web pages were scraped. GitHub's robots.txt (read 2026-12-03) is written for web crawlers and lists web paths such as `/*/raw/` and `/*/tree/`; a clone does not request those pages.
+
 ## Maintenance
 Group 4. Changing a preprocessing rule changes the item set and the hash checked by the notebooks. Record the change here and in `openspec/specs/benchmark-dataset/spec.md`.

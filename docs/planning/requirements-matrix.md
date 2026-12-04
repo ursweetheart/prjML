@@ -3,7 +3,7 @@
 Nguồn yêu cầu: `docs/assignment/list_of_projects.pdf` (bản 12/11/2026, 46 trang): phần I–II ở tr. 1–2, Đề tài 12 bắt đầu ở tr. 23 (đã kiểm tiêu đề; chưa đối chiếu từng dòng với PDF, nội dung A–D chép từ `docs/assignment/topic_12_task_en.md`). Hạn nộp dự kiến **01/12/2026, 23h59** (giả định, chưa xác nhận với thầy).
 
 **Quy tắc:** chỉ ghi "Có bằng chứng" khi có file hoặc log chỉ ra được. Cột *Hiểu* chỉ tick khi người làm trả lời được các câu ở mục "Câu tự kiểm" mà không nhìn tài liệu, và người rà tự giải lại được một bước.
-Trạng thái: **Có bằng chứng** (chưa rà chéo) · **Một phần** · **Chưa làm**. Cập nhật ngày: 30/11/2026 (A.1–A.4, D.2); 02/12/2026 (C.1–C.4; D.1, D.3, D.5); 02/12/2026 tối (kết quả D.2, D.4 từ Kaggle); 02/12/2026 chiều (B, D.2/D.4 notebook, báo cáo, datasheet, model card, tái lập).
+Trạng thái: **Có bằng chứng** (chưa rà chéo) · **Một phần** · **Chưa làm**. Cập nhật ngày: 30/11/2026 (A.1–A.4, D.2); 02/12/2026 (C.1–C.4; D.1, D.3, D.5); 02/12/2026 tối (kết quả D.2, D.4 từ Kaggle); 02/12/2026 chiều (B, D.2/D.4 notebook, báo cáo, datasheet, model card, tái lập); 03/12/2026 (B.4 sửa bảng; truy cập dữ liệu; checklist bảo vệ).
 
 ## Phần A — Cài đặt (20 điểm)
 
@@ -23,7 +23,7 @@ Chứng minh B.1–B.6: `report/sections/phan_b.tex` (02/12). Cột *Hiểu* ch�
 | B.1 | Độ phủ conformal: 1−α ≤ P ≤ 1−α+1/(n+1) | `report/sections/phan_b.tex` (PDF `report/phan_b_rieng.pdf`, cũng trong `report/main.pdf`), mục B.1. | Có bằng chứng | Claude viết / Bằng rà | ☐ |
 | B.2 | Speculative: đầu ra có đúng phân phối p; xác suất chấp nhận = 1 − d_TV | `report/sections/phan_b.tex` (PDF `report/phan_b_rieng.pdf`, cũng trong `report/main.pdf`), mục B.2. Tuấn đã học (01/12) | Có bằng chứng | Claude viết / Tùng rà | ☐ |
 | B.3 | Số token kỳ vọng mỗi lượt = (1 − a^(γ+1))/(1 − a) | `report/sections/phan_b.tex` (PDF `report/phan_b_rieng.pdf`, cũng trong `report/main.pdf`), mục B.3. | Có bằng chứng | Claude viết / Tùng rà | ☐ |
-| B.4 | Lượng tử đều: MSE = Δ²/12; \| `report/sections/phan_b.tex` (PDF `report/phan_b_rieng.pdf`, cũng trong `report/main.pdf`), mục B.4. Người khác đã đọc | Có bằng chứng | Claude viết / Tùng rà | Chưa làm | Tùng | ☐ |
+| B.4 | Lượng tử đều: MSE = Δ²/12; \|wᵀx − ŵᵀx\| ≤ (Δ/2)‖x‖₁; vì sao outlier làm tăng sai số | `report/sections/phan_b.tex` (PDF `report/phan_b_rieng.pdf`, cũng trong `report/main.pdf`), mục B.4. Người khác đã đọc | Có bằng chứng | Claude viết / Tùng rà | ☐ |
 | B.5 | Dung lượng KV cache = 2·n_layer·n_ctx·n_kv·d_head·b; so MHA với GQA | `report/sections/phan_b.tex` (PDF `report/phan_b_rieng.pdf`, cũng trong `report/main.pdf`), mục B.5. Tuấn đã học và viết lại theo cách hiểu (01/12) | Có bằng chứng | Claude viết / Tuấn rà | ☐ |
 | B.6 | McNemar: n₁₀ cho trước n₁₀+n₀₁ ~ Bin(·,1/2); vì sao kiểm định cặp mạnh hơn | `report/sections/phan_b.tex` (PDF `report/phan_b_rieng.pdf`, cũng trong `report/main.pdf`), mục B.6. | Có bằng chứng | Claude viết / Bằng rà | ☐ |
 
@@ -57,7 +57,7 @@ Chứng minh B.1–B.6: `report/sections/phan_b.tex` (02/12). Cột *Hiểu* ch�
 | Datasheet cho dữ liệu | `docs/datasheet_vnhsge.md`, `docs/datasheet_mmlu.md`, `docs/datasheet_dailyoracle.md`; tóm tắt ở Phụ lục 1 của báo cáo | Có bằng chứng |
 | Model card cho mô hình ở D | `docs/model_card_qwen2.5.md` có dòng D.2, D.4; tóm tắt ở Phụ lục 2 | Có bằng chứng |
 | Khai báo phạm vi dùng AI trong phụ lục (đề ghi "Không dùng bản AI miễn phí") | Bản nháp ở Phụ lục 3 của `report/main.tex` (dựa trên lịch sử Git); **nhóm phải đọc và xác nhận** | Một phần |
-| Tuân thủ điều khoản nguồn, robots.txt, tốc độ truy cập | Chưa kiểm cho nguồn đề 2025. VNHSGE không có file license (ghi trong proposal) | Một phần |
+| Tuân thủ điều khoản nguồn, robots.txt, tốc độ truy cập | Mục *Access* trong 3 datasheet; ghi chú Truyện Kiều trong `README.md`; robots.txt đọc 03/12/2026; không cào web, mỗi nguồn một lần tải. Giấy phép ở mục "Distribution and licence" của từng datasheet (VNHSGE không có file license, không phân phối lại) | Có bằng chứng |
 | Mốc: tuần 1 đề cương + kế hoạch dữ liệu; tuần 2 tiến độ (A, B, dữ liệu D); tuần 3 nộp + bảo vệ | Proposal đã soạn; chưa rõ đã nộp | Cần xác nhận |
 
 ## Điểm cần quyết định hoặc cần hỏi thầy
@@ -84,6 +84,8 @@ Chứng minh B.1–B.6: `report/sections/phan_b.tex` (02/12). Cột *Hiểu* ch�
 - Cutoff dữ liệu huấn luyện: model card Qwen2.5-3B không nêu; thẻ Llama/Gemma chưa đọc được do bị khóa.
 
 ## Câu tự kiểm (3 câu "vì sao" cho mỗi mục, để tick cột *Hiểu*)
+
+Câu hỏi kèm đáp án ngắn, chia theo người phụ trách: `docs/notes/checklist_bao_ve.md`.
 
 - **A.1:** Vì sao dùng log-prob thay vì để mô hình tự sinh chữ cái? Xáo thứ tự để đo gì? Sai lệch 0,32 → 0,37 khi lấy trung bình 4 phép dịch nói lên điều gì?
 - **A.2 / B.1:** Vì sao lấy phân vị thứ ⌈(n+1)(1−α)⌉? "Hoán đổi được" đòi hỏi gì ở cách chia calibration/test? Vì sao cận trên cần điểm khác nhau?

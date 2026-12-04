@@ -2,14 +2,14 @@
 % Phụ lục: datasheet, model card, khai báo dùng AI, tái lập.
 
 \newcommand{\phuluc}[2]{\section*{Phụ lục #1. #2}\addcontentsline{toc}{section}{Phụ lục #1. #2}}
-\phuluc{1}{Datasheet của dữ liệu (tóm tắt)}
+\phuluc{A}{Datasheet của dữ liệu (tóm tắt)}
 
 \sloppy Bản đầy đủ theo mẫu của Gebru và cộng sự \cite{datasheets} nằm trong thư mục \texttt{docs/}: \texttt{datasheet\_vnhsge.md}, \texttt{datasheet\_mmlu.md} và \texttt{datasheet\_dailyoracle.md}.
 
 \begin{table}[h]\centering\small
 \begin{tabular}{p{3.2cm}p{3.8cm}p{3.6cm}p{3.6cm}}\toprule
  & VNHSGE & MMLU (test) & Daily Oracle (MC) \\\midrule
-Mục đích & Bộ chính, D.1--D.5 & Đối chiếu tiếng Anh & D.2: trước và sau ngày cắt \\
+Mục đích & Bộ chính, D.1--D.5 & Đối chiếu tiếng Anh & D.2: trước và sau cutoff \\
 Nguồn, phiên bản & GitHub Xdao85/VNHSGE, commit \texttt{04c845d} & Lưu trữ của tác giả, sha256 \texttt{bec563ba\dots} & Hugging Face, revision \texttt{455b35b} \\
 Giấy phép & Không có tệp license; không phân phối lại & MIT & CC-BY-4.0 \\
 Số câu & 15.827 (8 môn) & 13.826 (57 môn) & 18.555 (2020--2026) \\
@@ -20,7 +20,7 @@ Hạn chế & 81\% là đề luyện không rõ nguồn; LaTeX giữ dạng văn
 \end{tabular}
 \end{table}
 
-\phuluc{2}{Model card (tóm tắt)}
+\phuluc{B}{Model card (tóm tắt)}
 
 Bản đầy đủ theo mẫu của Mitchell và cộng sự \cite{modelcards}: \texttt{docs/model\_card\_qwen2.5.md}. Nhóm không huấn luyện hay tinh chỉnh mô hình nào.
 
@@ -32,7 +32,7 @@ Tham số & 0,49 B & 1,54 B & 3,09 B \\
 Số lớp, chiều ẩn & 24, 896 & 28, 1.536 & 36, 2.048 \\
 Đầu Q / đầu KV (GQA), $d_{\text{head}}$ & 14 / 2, 64 & 12 / 2, 128 & 16 / 2, 128 \\
 Giấy phép & Apache-2.0 & Apache-2.0 & Qwen Research License \\
-Vai trò & D.3; nháp D.4 & D.3; lượng tử D.4 & D.3; lượng tử, đích D.4 \\
+Vai trò & D.3; draft D.4 & D.3; lượng tử D.4 & D.3; lượng tử, target D.4 \\
 Độ chính xác VNHSGE & 0,4076 & 0,5062 & 0,5874 \\
 Độ phủ $\alpha=0{,}1$ (5 lần chia) & 0,8999 & 0,9009 & 0,8984 \\\bottomrule
 \end{tabular}
@@ -40,14 +40,12 @@ Vai trò & D.3; nháp D.4 & D.3; lượng tử D.4 & D.3; lượng tử, đích 
 
 \begin{itemize}
   \item \textbf{Mục đích sử dụng:} nghiên cứu và học tập; chấm trắc nghiệm zero-shot bằng log-xác suất chữ cái. Giấy phép của bản 3B không cho dùng thương mại. Nhóm không phân phối lại trọng số nào.
-  \item \textbf{Ngày cắt dữ liệu huấn luyện:} không được công bố; muộn nhất là ngày phát hành 19/09/2024.
+  \item \textbf{Cutoff dữ liệu huấn luyện:} không được công bố; muộn nhất là ngày phát hành 19/09/2024.
   \item \textbf{Hạn chế:} độ phủ chỉ bảo đảm ở mức biên, không theo từng môn (Lịch sử bị phủ thiếu); cả ba mô hình cùng một họ; không loại trừ được việc học thuộc (D.2).
-  \item \textbf{Mô hình phụ:} Qwen2.5-3B-Instruct và 0.5B-Instruct chỉ dùng cho phép đo tốc độ suy đoán ở D.4. Qwen2.5-7B-Instruct (4 bit) chỉ dùng để viết bản diễn đạt lại ở D.2, không được chấm điểm.
+  \item \textbf{Mô hình phụ:} Qwen2.5-3B-Instruct và 0.5B-Instruct chỉ dùng cho phép đo tốc độ speculative decoding ở D.4. Qwen2.5-7B-Instruct (4 bit) chỉ dùng để viết bản diễn đạt lại ở D.2, không được chấm điểm.
 \end{itemize}
 
-\phuluc{3}{Khai báo phạm vi sử dụng công cụ AI}
-
-\textit{Nhóm cần đọc lại và xác nhận phụ lục này trước khi nộp.}
+\phuluc{C}{Khai báo phạm vi sử dụng công cụ AI}
 
 \paragraph{Công cụ.} Claude Code của Anthropic, chạy các mô hình Claude ở gói trả phí; nhóm không dùng phiên bản AI miễn phí, đúng yêu cầu của đề. Các phiên làm việc diễn ra từ 20/11/2026 đến 02/12/2026.
 
@@ -56,7 +54,7 @@ Vai trò & D.3; nháp D.4 & D.3; lượng tử D.4 & D.3; lượng tử, đích 
   \item \textbf{Mã nguồn:} viết phần lớn mã trong \texttt{src/} (bộ chuyển dữ liệu, \texttt{scorer.py}, \texttt{conformal.py}, \texttt{quantizer.py}, \texttt{speculative.py}, \texttt{analysis.py}) kèm self-test, và các notebook Colab. Mỗi thay đổi được lập kế hoạch trước bằng OpenSpec (\texttt{openspec/changes/}) và được thành viên duyệt trước khi chạy.
   \item \textbf{Chứng minh và bài tập:} soạn bản LaTeX của Phần B và Phần C theo từng bước. Mục B.5 được viết lại theo cách thành viên phụ trách tự giải thích kiến trúc.
   \item \textbf{Báo cáo và tài liệu:} soạn bản nháp báo cáo này, datasheet, model card và các bảng tổng hợp kết quả trong \texttt{results/}. Mọi con số được đối chiếu tự động với báo cáo thô của từng lần chạy.
-  \item \textbf{Học tập:} giải thích khái niệm (self-attention, GQA, conformal, lượng tử hóa, suy đoán) theo câu hỏi của thành viên.
+  \item \textbf{Học tập:} giải thích khái niệm (self-attention, GQA, conformal, lượng tử hóa, speculative decoding) theo câu hỏi của thành viên.
 \end{itemize}
 
 \paragraph{Phần nhóm làm.}
@@ -72,27 +70,3 @@ Vai trò & D.3; nháp D.4 & D.3; lượng tử D.4 & D.3; lượng tử, đích 
   \item Mỗi con số trong báo cáo đều truy được về một tệp trong \texttt{results/}.
   \item Lịch sử thay đổi có trong Git.
 \end{itemize}
-
-\phuluc{4}{Tái lập kết quả}
-
-Kho mã có \texttt{pyproject.toml} và \texttt{uv.lock} (Python 3.12, PyTorch, Transformers). Các bước:
-\begin{enumerate}
-  \item \texttt{bash reproduce.sh} tải dữ liệu ở đúng phiên bản đã ghim, dựng lại ba tệp JSONL, in mã SHA-256 để đối chiếu, rồi chạy toàn bộ self-test trên CPU.
-  \item Các thí nghiệm GPU chạy bằng notebook trên Colab hoặc Kaggle (T4), theo thứ tự in ra ở cuối script. Mỗi notebook kiểm mã SHA-256 của dữ liệu trước khi chấm và lưu cache trên Google Drive, nên chạy lại sau khi mất kết nối sẽ tiếp tục từ chỗ dừng.
-\end{enumerate}
-Mọi lựa chọn ngẫu nhiên dùng seed cố định: chia dữ liệu seed 0; năm lần chia lại seed 0--4; mẫu D.2 và D.4 seed 0, mẫu Toán của D.4 seed 1. Không có siêu tham số nào được chọn trên tập kiểm tra. Ngưỡng conformal chỉ tính trên tập hiệu chỉnh, và luật từ chối được cố định trước khi chạy.
-
-\paragraph{Trung bình $\pm$ độ lệch chuẩn trên 5 phần gập.} Đề yêu cầu báo kết quả dạng trung bình $\pm$ độ lệch chuẩn trên ít nhất 5 lần chạy hoặc 5 phần gập. Chấm bằng log-xác suất và giải mã tham lam là tất định: chạy lại cho đúng các con số cũ. Vì vậy ta chia ngẫu nhiên các câu thành 5 phần gập (seed 0) và báo trung bình cùng độ lệch chuẩn giữa các phần gập (bảng~\ref{tab:folds}). Độ phủ conformal đã được báo theo cách này qua năm lần chia lại (mục D.3). Bảng được tính lại từ cache trong vài giây bằng \texttt{python -m machinelearningproject.five\_folds}; kết quả nằm trong \texttt{results/five\_folds.txt}.
-
-\begin{table}[h]\centering\small
-\caption{Trung bình $\pm$ độ lệch chuẩn qua 5 phần gập ngẫu nhiên (seed 0). Độ chính xác: D.3 trên 15.827 câu VNHSGE, D.4 trên 3.000 câu; tăng tốc suy đoán trên 30 câu Toán.}\label{tab:folds}
-\begin{tabular}{llc}\toprule
-Đại lượng & Mô hình, cấu hình & Trung bình $\pm$ SD \\\midrule
-D.3, độ chính xác & 0.5B / 1.5B / 3B & $0{,}408 \pm 0{,}009$ / $0{,}506 \pm 0{,}014$ / $0{,}587 \pm 0{,}010$ \\
-D.4, 1.5B & FP16 / INT8 bnb / NF4 & $0{,}484 \pm 0{,}008$ / $0{,}481 \pm 0{,}015$ / $0{,}458 \pm 0{,}016$ \\
- & INT8 A.3 / INT4 A.3 & $0{,}482 \pm 0{,}009$ / $0{,}444 \pm 0{,}017$ \\
-D.4, 3B & FP16 / INT8 bnb / NF4 & $0{,}553 \pm 0{,}015$ / $0{,}550 \pm 0{,}024$ / $0{,}531 \pm 0{,}007$ \\
- & INT8 A.3 / INT4 A.3 & $0{,}553 \pm 0{,}017$ / $0{,}510 \pm 0{,}020$ \\
-D.4, tăng tốc & $\gamma = 2$ / 4 / 8 & $1{,}06 \pm 0{,}03$ / $0{,}93 \pm 0{,}05$ / $0{,}70 \pm 0{,}08$ \\\bottomrule
-\end{tabular}
-\end{table}

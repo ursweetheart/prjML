@@ -3,7 +3,7 @@
 
 \providecommand{\buoc}[2]{\par\medskip\noindent\textbf{Bước #1: #2.}\ }
 
-\section{Bài tập}
+\section{Phần C — Bài tập tính toán}
 \label{sec:phan-c}
 
 Mỗi bài dùng lại một công thức đã chứng minh ở Phần B: C.1 dùng công thức KV cache (mục B.5), C.2 dùng sai số lượng tử $\Delta^2/12$ (mục B.4), C.3 dùng số token kỳ vọng (mục B.3) và C.4 dùng ngưỡng conformal (mục B.1). Mỗi mục được trình bày theo thứ tự: đề bài, giả thiết, các bước tính, và nhận xét đối chiếu với code của dự án. Đơn vị bộ nhớ: $1$ GiB $= 2^{30}$ byte, $1$ GB $= 10^9$ byte.
@@ -90,7 +90,7 @@ INT4 & $\lfloor 12{,}74 / 2 \rfloor = \lfloor 6{,}37 \rfloor = 6$ & $\lfloor 12{
 
 \begin{nhanxet}
 \begin{enumerate}
-  \item \emph{Thang đo.} Lượng tử theo nhóm $64$ cần thêm một thang đo $16$ bit cho mỗi nhóm, như hàm \texttt{packed\_bytes} trong \texttt{quantizer.py} đếm. Phần này là $7 \cdot 10^9 / 64 \cdot 2$ B $\approx 0{,}20$ GiB cho cả INT8 và INT4, không đổi kết luận.
+  \item \emph{Scale.} Lượng tử theo nhóm $64$ cần thêm một scale $16$ bit cho mỗi nhóm, như hàm \texttt{packed\_bytes} trong \texttt{quantizer.py} đếm. Phần này là $7 \cdot 10^9 / 64 \cdot 2$ B $\approx 0{,}20$ GiB cho cả INT8 và INT4, không đổi kết luận.
   \item \emph{GQA.} Nếu mô hình dùng GQA với $n_{\mathrm{kv}}$ đầu key--value, KV cache giảm $n_{\mathrm{head}}/n_{\mathrm{kv}}$ lần (mục B.5). Ví dụ với $n_{\mathrm{kv}} = 8$, KV cache FP16 chỉ còn $0{,}5$ GiB mỗi chuỗi.
   \item \emph{Đối chiếu.} Dòng ``7B của C.1'' trong bảng ở mục B.5 cho cùng kết quả: $512$ KiB mỗi token và $2048$ MiB cho $4096$ token.
 \end{enumerate}
@@ -101,7 +101,7 @@ INT4 & $\lfloor 12{,}74 / 2 \rfloor = \lfloor 6{,}37 \rfloor = 6$ & $\lfloor 12{
 \label{sec:c2}
 
 \begin{quote}
-\textit{Đề bài.} Lượng tử hóa bằng tay vector $w = (0{,}12;\ -0{,}5;\ 0{,}31;\ 2{,}4)$ ở 4 bit đối xứng, với thang đo lấy từ giá trị tuyệt đối lớn nhất; tính sai số; làm lại sau khi tách riêng giá trị outlier.
+\textit{Đề bài.} Lượng tử hóa bằng tay vector $w = (0{,}12;\ -0{,}5;\ 0{,}31;\ 2{,}4)$ ở 4 bit đối xứng, với scale lấy từ giá trị tuyệt đối lớn nhất; tính sai số; làm lại sau khi tách riêng giá trị outlier.
 \end{quote}
 
 \paragraph{Quy tắc lượng tử.} Giống hàm \texttt{quantize} trong \texttt{quantizer.py} (đối xứng):
@@ -161,9 +161,11 @@ MSE trên cùng 4 phần tử giảm khoảng $36$ lần. Nếu chỉ tính trê
 \begin{nhanxet}
 \begin{enumerate}
   \item \emph{Đối chiếu với $\Delta^2/12$ (mục B.4).} Phần tử có $|w_j|$ lớn nhất luôn được biểu diễn đúng ($q_j = \pm 7$), nên chỉ các phần tử còn lại chịu sai số làm tròn. Lấy trung bình trên các phần tử đó: trước khi tách là $0{,}040173/3 = 0{,}013391$ so với $\Delta^2/12 = 0{,}009796$; sau khi tách là $0{,}001112/2 = 0{,}000556$ so với $\Delta^2/12 = 0{,}000425$. Cả hai cao hơn kỳ vọng khoảng $1{,}3$--$1{,}4$ lần. Điều này bình thường vì chỉ có 2--3 mẫu, còn $\Delta^2/12$ là kỳ vọng khi sai số làm tròn phân bố đều. Ở A.3, với hàng triệu trọng số, tỉ số này nằm trong khoảng $0{,}93$--$1{,}02$.
-  \item \emph{Vì sao giảm $36$ lần chứ không phải $4{,}8^2 \approx 23$ lần.} MSE tỉ lệ với $\Delta^2$, nên riêng việc giảm $\Delta$ đi $4{,}8$ lần cho hệ số $23$. Thêm vào đó, sau khi tách thì $-0{,}5$ trở thành phần tử đặt thang đo và được biểu diễn đúng, nên chỉ còn $2$ thay vì $3$ phần tử bị làm tròn (hệ số $3/2$). Phần còn lại là dao động của mẫu nhỏ: $23{,}04 \cdot 1{,}5 \cdot (1{,}367/1{,}308) \approx 36{,}1$.
+  \item \emph{Vì sao giảm $36$ lần chứ không phải $4{,}8^2 \approx 23$ lần.} MSE tỉ lệ với $\Delta^2$, nên riêng việc giảm $\Delta$ đi $4{,}8$ lần cho hệ số $23$. Thêm vào đó, sau khi tách thì $-0{,}5$ trở thành phần tử quyết định scale và được biểu diễn đúng, nên chỉ còn $2$ thay vì $3$ phần tử bị làm tròn (hệ số $3/2$). Phần còn lại là dao động của mẫu nhỏ: $23{,}04 \cdot 1{,}5 \cdot (1{,}367/1{,}308) \approx 36{,}1$.
   \item \emph{Ý nghĩa.} Một outlier làm $\Delta$ to ra cho cả nhóm, và mọi phần tử nhỏ trong nhóm mất độ chính xác. Đây là lý do dự án lượng tử theo nhóm $64$ phần tử: ảnh hưởng của outlier bị giới hạn trong nhóm của nó.
-  \item \emph{Đối chiếu với code.} \texttt{quantize(torch.tensor([[0.12, -0.5, 0.31, 2.4]]), bits=4, group\_size=4)} trong \texttt{quantizer.py} cho đúng $q = (0, -1, 1, 7)$ và thang đo $0{,}342857$. Gọi lại với ba phần tử và \texttt{group\_size=3} cho $q = (2, -7, 4)$. \texttt{dequantize} cho lại đúng các $\hat w_j$ trong hai bảng trên.
+  \item \emph{Đối chiếu với code.} Lời gọi
+  \begin{center}\small\texttt{quantize(torch.tensor([[0.12, -0.5, 0.31, 2.4]]), bits=4, group\_size=4)}\end{center}
+  trong \texttt{quantizer.py} cho đúng $q = (0, -1, 1, 7)$ và scale $0{,}342857$. Gọi lại với ba phần tử và \texttt{group\_size=3} cho $q = (2, -7, 4)$. \texttt{dequantize} cho lại đúng các $\hat w_j$ trong hai bảng trên.
 \end{enumerate}
 \end{nhanxet}
 
@@ -172,19 +174,19 @@ MSE trên cùng 4 phần tử giảm khoảng $36$ lần. Nếu chỉ tính trê
 \label{sec:c3}
 
 \begin{quote}
-\textit{Đề bài.} Với $a = 0{,}8$ và $\gamma \in \{2, 4, 8\}$, tính số token kỳ vọng mỗi lượt và tốc độ tăng lý thuyết khi chi phí mỗi lần gọi mô hình nháp bằng $5\%$ chi phí mô hình đích.
+\textit{Đề bài.} Với $a = 0{,}8$ và $\gamma \in \{2, 4, 8\}$, tính số token kỳ vọng mỗi lượt và tốc độ tăng lý thuyết khi chi phí mỗi lần gọi draft model bằng $5\%$ chi phí target model.
 \end{quote}
 
 \paragraph{Công thức (mục B.3).} Số token sinh ra mỗi lượt có kỳ vọng
 \[
   \mathbb E[T] = \frac{1 - a^{\gamma+1}}{1 - a} .
 \]
-Một lượt gồm $\gamma$ lần gọi mô hình nháp, mỗi lần tốn $c = 0{,}05$ đơn vị, và một lần gọi mô hình đích tốn $1$ đơn vị. Chi phí một lượt là $\gamma c + 1$. Sinh thông thường cho $1$ token với chi phí $1$, nên tốc độ tăng lý thuyết là
+Một lượt gồm $\gamma$ lần gọi draft model, mỗi lần tốn $c = 0{,}05$ đơn vị, và một lần gọi target model tốn $1$ đơn vị. Chi phí một lượt là $\gamma c + 1$. Sinh thông thường cho $1$ token với chi phí $1$, nên tốc độ tăng lý thuyết là
 \[
   S(\gamma) = \frac{\mathbb E[T]}{\gamma c + 1} .
 \]
 
-\paragraph{Giả thiết.} Tỉ lệ chấp nhận $a$ là hằng số và độc lập giữa các token (như ở mục B.3). Một lần gọi mô hình đích để kiểm $\gamma + 1$ vị trí tốn bằng một bước sinh thông thường. Giả thiết này hợp lý khi sinh token bị giới hạn bởi băng thông bộ nhớ chứ không phải bởi số phép tính.
+\paragraph{Giả thiết.} Tỉ lệ chấp nhận $a$ là hằng số và độc lập giữa các token (như ở mục B.3). Một lần gọi target model để kiểm $\gamma + 1$ vị trí tốn bằng một bước sinh thông thường. Giả thiết này hợp lý khi sinh token bị giới hạn bởi băng thông bộ nhớ chứ không phải bởi số phép tính.
 
 \buoc{1}{Tính $a^{\gamma+1}$}
 $0{,}8^3 = 0{,}512$; \quad $0{,}8^5 = 0{,}32768$; \quad $0{,}8^9 = 0{,}134218$.
@@ -207,9 +209,9 @@ $8$ & $0{,}134218$  & $0{,}865782/0{,}2 = 4{,}3289$    & $1{,}40$ & $3{,}092$ \\
 
 \begin{nhanxet}
 \begin{enumerate}
-  \item \emph{Lợi ích giảm dần.} Khi $\gamma \to \infty$, $\mathbb E[T] \to 1/(1-a) = 5$, trong khi chi phí tăng tuyến tính theo $\gamma$. Thêm token nháp thứ $\gamma + 1$ chỉ thêm $a^{\gamma+1}$ token kỳ vọng. Từ $\gamma = 7$ lên $8$: $\mathbb E[T]$ tăng $4{,}0\%$, chi phí tăng $0{,}05/1{,}35 = 3{,}7\%$, nên $S$ còn tăng. Từ $\gamma = 8$ lên $9$: $\mathbb E[T]$ tăng $3{,}1\%$, chi phí tăng $0{,}05/1{,}40 = 3{,}6\%$, nên $S$ giảm.
+  \item \emph{Lợi ích giảm dần.} Khi $\gamma \to \infty$, $\mathbb E[T] \to 1/(1-a) = 5$, trong khi chi phí tăng tuyến tính theo $\gamma$. Thêm draft token thứ $\gamma + 1$ chỉ thêm $a^{\gamma+1}$ token kỳ vọng. Từ $\gamma = 7$ lên $8$: $\mathbb E[T]$ tăng $4{,}0\%$, chi phí tăng $0{,}05/1{,}35 = 3{,}7\%$, nên $S$ còn tăng. Từ $\gamma = 8$ lên $9$: $\mathbb E[T]$ tăng $3{,}1\%$, chi phí tăng $0{,}05/1{,}40 = 3{,}6\%$, nên $S$ giảm.
   \item \emph{$\gamma$ tốt nhất.} Tính $S(\gamma)$ với $\gamma = 1, \dots, 15$ được $1{,}714$; $2{,}218$; $2{,}567$; $2{,}801$; $2{,}951$; $3{,}040$; $3{,}082$; $\mathbf{3{,}092}$; $3{,}078$; $3{,}047$; $3{,}004$; $2{,}953$; $2{,}897$; $2{,}838$; $2{,}777$. Vậy $\gamma = 8$ là giá trị nguyên tốt nhất với $a = 0{,}8$ và $c = 0{,}05$.
-  \item \emph{Đối chiếu với thực nghiệm (A.4).} Với cặp Qwen2.5-0.5B/1.5B và $\gamma = 4$, tỉ lệ chấp nhận đo được là $a = 0{,}771$. Công thức cho $3{,}18$ token mỗi lượt, đo được $3{,}08$. Số liệu đo ở file \texttt{results/a4\_speculative\_qwen.md}.
+  \item \sloppy\emph{Đối chiếu với thực nghiệm (A.4).} Với cặp Qwen2.5-0.5B/1.5B và $\gamma = 4$, tỉ lệ chấp nhận đo được là $a = 0{,}771$. Công thức cho $3{,}18$ token mỗi lượt, đo được $3{,}08$. Số liệu đo ở file \texttt{results/a4\_speculative\_qwen.md}.
 \end{enumerate}
 \end{nhanxet}
 
